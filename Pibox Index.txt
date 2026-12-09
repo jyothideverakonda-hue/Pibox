@@ -1,0 +1,2789 @@
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot; class=&quot;scroll-smooth&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;title&gt;πbox — Your idea. Our people. A real website.&lt;/title&gt;
+  &lt;meta name=&quot;description&quot; content=&quot;πbox is a human-powered website creation service. Share your idea and real people will build your website for just ₹10.&quot; /&gt;
+  &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot; /&gt;
+  &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin /&gt;
+  &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap&quot; rel=&quot;stylesheet&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com/3.4.17&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js&quot;&gt;&lt;/script&gt;
+  &lt;script&gt;
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: &#39;#000000&#39;,
+            surface: &#39;#18181B&#39;,
+            &#39;surface-elevated&#39;: &#39;#111113&#39;,
+            electric: &#39;#8B5CF6&#39;,
+            &#39;deep-purple&#39;: &#39;#6D28D9&#39;,
+            muted: &#39;#A1A1AA&#39;,
+          },
+          fontFamily: {
+            sans: [&#39;Inter&#39;, &#39;-apple-system&#39;, &#39;BlinkMacSystemFont&#39;, &#39;Segoe UI&#39;, &#39;Roboto&#39;, &#39;sans-serif&#39;],
+          },
+        },
+      },
+    };
+  &lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --bg: #000000;
+      --white: #FFFFFF;
+      --purple: #8B5CF6;
+      --deep-purple: #6D28D9;
+      --dark-grey: #18181B;
+      --secondary: #A1A1AA;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: #000000;
+      color: #FFFFFF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: #000000;
+      color: #FFFFFF;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 3D WebGL Background Canvas */
+    #bg-3d-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    .bg-3d-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 85% 75% at 50% 36%, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0.52) 100%);
+    }
+
+    header,
+    main,
+    footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hairline scroll progress bar */
+    #scroll-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, #6D28D9 0%, #8B5CF6 60%, #DDD6FE 100%);
+      transition: width 0.08s linear;
+      pointer-events: none;
+    }
+
+    /* Metallic white display typography */
+    .display-title {
+      background: linear-gradient(180deg, #FFFFFF 20%, #D4D4D8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .accent-text {
+      background: linear-gradient(180deg, #C4B5FD 0%, #8B5CF6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Linear-inspired specular spotlight glass panels */
+    .futuristic-panel {
+      position: relative;
+      background: linear-gradient(180deg, rgba(16, 16, 22, 0.78) 0%, rgba(9, 9, 13, 0.84) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow:
+        0 30px 70px -30px rgba(0, 0, 0, 0.92),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      transition: border-color 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .futuristic-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.85), transparent);
+      pointer-events: none;
+    }
+
+    .futuristic-panel::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(139, 92, 246, 0.14),
+        transparent 60%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .futuristic-panel:hover::after {
+      opacity: 1;
+    }
+
+    .futuristic-panel:hover {
+      border-color: rgba(139, 92, 246, 0.38);
+    }
+
+    .futuristic-chip {
+      background: rgba(14, 14, 20, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(139, 92, 246, 0.38);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+    }
+
+    /* Tactile High-Craft Buttons with subtle light sweep */
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #9A6DF8 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      box-shadow:
+        0 10px 30px -10px rgba(139, 92, 246, 0.65),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, filter 0.22s ease;
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 80%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .btn-primary:hover::after {
+      left: 140%;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 16px 38px -10px rgba(139, 92, 246, 0.8),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
+      filter: brightness(1.05);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(18, 18, 24, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(255, 255, 255, 0.34);
+      background: rgba(28, 28, 36, 0.82);
+      transform: translateY(-1px);
+    }
+
+    /* Subtle architectural viewfinder corners outside the white QR frame */
+    .qr-stage {
+      position: relative;
+      padding: 10px;
+    }
+    .qr-corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: rgba(139, 92, 246, 0.85);
+      pointer-events: none;
+    }
+    .qr-corner-tl { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 3px; }
+    .qr-corner-tr { top: 0; right: 0; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 3px; }
+    .qr-corner-bl { bottom: 0; left: 0; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 3px; }
+    .qr-corner-br { bottom: 0; right: 0; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 3px; }
+
+    /* Cinematic Intro Overlay — Architectural Editorial Motion */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(0);
+      will-change: transform, opacity;
+      transition: transform 0.95s cubic-bezier(0.76, 0, 0.24, 1), visibility 0.95s linear;
+    }
+
+    #intro-overlay.intro-exit {
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+
+    #intro-overlay.intro-hidden {
+      transform: translateY(-100%);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-stage-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 1.5rem;
+      transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), transform 0.65s cubic-bezier(0.76, 0, 0.24, 1);
+    }
+
+    #intro-overlay.intro-exit .intro-stage-inner {
+      opacity: 0;
+      transform: translateY(-28px);
+    }
+
+    .intro-logo-mask {
+      overflow: hidden;
+      padding: 6px 4px;
+    }
+
+    .intro-logo-wrap {
+      opacity: 0;
+      transform: translateY(32px) scale(1.03);
+      will-change: transform, opacity;
+      transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .intro-stage-1 .intro-logo-wrap {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .intro-rule {
+      width: 200px;
+      max-width: 60vw;
+      height: 1px;
+      margin-top: 26px;
+      background-color: #8B5CF6;
+      transform: scaleX(0);
+      transform-origin: center;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+
+    .intro-stage-2 .intro-rule {
+      transform: scaleX(1);
+      opacity: 0.75;
+    }
+
+    .intro-tagline {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      column-gap: 0.42em;
+      row-gap: 0.2em;
+    }
+
+    .intro-phrase-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+
+    .intro-phrase {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(110%);
+      will-change: transform, opacity;
+      transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease;
+    }
+
+    .intro-stage-3 .intro-phrase-1 {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 0ms;
+    }
+
+    .intro-stage-3 .intro-phrase-2 {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 260ms;
+    }
+
+    .intro-stage-3 .intro-phrase-3 {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 520ms;
+    }
+
+    body.intro-active main,
+    body.intro-active header {
+      opacity: 0.4;
+      transform: translateY(14px);
+    }
+
+    main,
+    header {
+      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Interactive Creation Flow Cards & Step Transitions */
+    .choice-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(18, 18, 25, 0.82) 0%, rgba(10, 10, 15, 0.88) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: border-color 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .choice-card:hover {
+      border-color: rgba(139, 92, 246, 0.65);
+      transform: translateY(-2px);
+      box-shadow: 0 18px 44px -18px rgba(139, 92, 246, 0.45);
+    }
+
+    .choice-card[aria-pressed="true"],
+    .choice-card.is-selected {
+      border-color: #8B5CF6;
+      background: linear-gradient(180deg, rgba(32, 20, 58, 0.78) 0%, rgba(14, 10, 26, 0.9) 100%);
+      box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.55), 0 18px 44px -18px rgba(139, 92, 246, 0.55);
+    }
+
+    .flow-step {
+      animation: flowFadeIn 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes flowFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .flow-textarea {
+      background: rgba(8, 8, 12, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .flow-textarea:focus {
+      outline: none;
+      border-color: #8B5CF6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
+    }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scroll cue micro-animation */
+    @keyframes scrollPulse {
+      0%, 100% { transform: translateY(0); opacity: 0.45; }
+      50% { transform: translateY(5px); opacity: 1; }
+    }
+    .scroll-cue-dot {
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* Crisp QR code rendering */
+    .qr-sharp {
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+    }
+
+    /* Accordion smooth transition */
+    .faq-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .faq-panel[data-open="true"] {
+      grid-template-rows: 1fr;
+    }
+
+    .faq-panel > div {
+      overflow: hidden;
+    }
+
+    .faq-chevron {
+      transition: transform 0.25s ease;
+    }
+
+    [aria-expanded="true"] .faq-chevron {
+      transform: rotate(45deg);
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #8B5CF6;
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      #intro-overlay { display: none !important; }
+      .scroll-cue-dot { animation: none !important; }
+      .faq-panel, .faq-chevron, .btn-primary, .btn-secondary, .futuristic-panel { transition: none !important; }
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body class=&quot;bg-void text-white selection:bg-electric/35 selection:text-white&quot;&gt;
+  &lt;!-- 3D ULTRA FUTURISTIC ARCHITECTURAL BACKGROUND --&gt;
+  &lt;canvas id=&quot;bg-3d-canvas&quot; aria-hidden=&quot;true&quot;&gt;&lt;/canvas&gt;
+  &lt;div class=&quot;bg-3d-vignette&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+
+  &lt;!-- Skip to main content --&gt;
+  &lt;a href=&quot;#home&quot; class=&quot;sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[120] focus:bg-electric focus:text-white focus:px-4 focus:py-2 focus:rounded-md text-sm font-medium&quot;&gt;
+    Skip to main content
+  &lt;/a&gt;
+
+  &lt;!-- CINEMATIC INTRO ANIMATION --&gt;
+  &lt;div id=&quot;intro-overlay&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;πbox introduction&quot;&gt;
+    &lt;div class=&quot;intro-stage-inner&quot;&gt;
+      &lt;div class=&quot;intro-logo-mask&quot;&gt;
+        &lt;div class=&quot;intro-logo-wrap&quot;&gt;
+          &lt;img
+            src=&quot;logo.png&quot;
+            alt=&quot;πbox&quot;
+            class=&quot;h-16 sm:h-20 md:h-24 w-auto object-contain select-none&quot;
+            data-logo-fallback
+          /&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      <div class="intro-rule" aria-hidden="true"></div>
+
+      <p class="intro-tagline text-sm sm:text-base md:text-lg font-normal tracking-[-0.01em] max-w-md">
+        <span class="intro-phrase-mask"><span class="intro-phrase intro-phrase-1 text-muted">Your idea.</span></span>
+        <span class="intro-phrase-mask"><span class="intro-phrase intro-phrase-2 text-muted">Our people.</span></span>
+        <span class="intro-phrase-mask"><span class="intro-phrase intro-phrase-3 text-white font-medium">A real website.</span></span>
+      </p>
+    </div>
+  &lt;/div&gt;
+
+  &lt;!-- NAVIGATION BAR --&gt;
+  &lt;header class=&quot;sticky top-0 z-50 bg-black/75 backdrop-blur-xl border-b border-white/[0.08]&quot;&gt;
+    &lt;div id=&quot;scroll-progress&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+    &lt;nav class=&quot;max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4&quot; aria-label=&quot;Primary navigation&quot;&gt;
+      &lt;!-- Brand Logo --&gt;
+      &lt;a href=&quot;#home&quot; class=&quot;flex items-center shrink-0 focus:outline-none&quot; aria-label=&quot;πbox Home&quot;&gt;
+        &lt;img
+          src=&quot;logo.png&quot;
+          alt=&quot;πbox&quot;
+          class=&quot;h-7 sm:h-8 w-auto object-contain&quot;
+          data-logo-fallback
+        /&gt;
+      &lt;/a&gt;
+
+      <!-- Desktop Links -->
+      <div class="hidden lg:flex items-center gap-7 text-[13px] font-medium text-muted">
+        <a href="#home" class="hover:text-white transition-colors">Home</a>
+        <a href="#whatsapp-order" class="hover:text-white transition-colors">Contact</a>
+        <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
+        <a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a>
+        <a href="#services" class="hover:text-white transition-colors">Our Services</a>
+        <a href="#about" class="hover:text-white transition-colors">About</a>
+      </div>
+
+      <!-- Desktop CTA + Mobile Hamburger -->
+      <div class="flex items-center gap-3">
+        <a
+          href="#whatsapp-order"
+          class="btn-primary inline-flex items-center justify-center px-4 py-2 rounded-md text-[13px] font-medium whitespace-nowrap"
+        >
+          Order Now
+        </a>
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-white/10 text-muted hover:text-white hover:border-white/25 transition-colors"
+          aria-controls="mobile-menu"
+          aria-expanded="false"
+          aria-label="Open navigation menu"
+        >
+          <svg id="menu-icon-open" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+          <svg id="menu-icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-white/[0.08] bg-black/95 backdrop-blur-xl">
+      <div class="max-w-6xl mx-auto px-5 py-5 flex flex-col gap-1 text-sm font-medium text-muted">
+        <a href="#home" class="mobile-nav-link py-2.5 px-3 rounded-md hover:bg-surface hover:text-white transition-colors">Home</a>
+        <a href="#whatsapp-order" class="mobile-nav-link py-2.5 px-3 rounded-md hover:bg-surface hover:text-white transition-colors">Contact</a>
+        <a href="#pricing" class="mobile-nav-link py-2.5 px-3 rounded-md hover:bg-surface hover:text-white transition-colors">Pricing</a>
+        <a href="#how-it-works" class="mobile-nav-link py-2.5 px-3 rounded-md hover:bg-surface hover:text-white transition-colors">How It Works</a>
+        <a href="#services" class="mobile-nav-link py-2.5 px-3 rounded-md hover:bg-surface hover:text-white transition-colors">Our Services</a>
+        <a href="#about" class="mobile-nav-link py-2.5 px-3 rounded-md hover:bg-surface hover:text-white transition-colors">About</a>
+        <div class="pt-3 mt-2 border-t border-white/[0.08]">
+          <a
+            href="https://wa.me/message/SS6WR75ZBIJNO1?src=qr"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md text-sm font-medium"
+          >
+            Continue to WhatsApp
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  &lt;/header&gt;
+
+  &lt;main&gt;
+    &lt;!-- HERO &amp; INTERACTIVE CREATION FLOW SECTION --&gt;
+    &lt;section id=&quot;home&quot; class=&quot;relative min-h-[88vh] flex flex-col justify-center py-16 sm:py-24 border-b border-white/[0.08]&quot;&gt;
+      &lt;div class=&quot;relative max-w-4xl mx-auto px-5 sm:px-8 w-full&quot;&gt;
+        &lt;!-- Exact Custom πbox Logo Lockup --&gt;
+        &lt;div class=&quot;flex flex-col items-center text-center&quot;&gt;
+          &lt;div class=&quot;flex justify-center mb-5&quot;&gt;
+            &lt;img
+              src=&quot;logo.png&quot;
+              alt=&quot;πbox&quot;
+              class=&quot;h-12 sm:h-14 md:h-16 w-auto object-contain select-none&quot;
+              data-logo-fallback
+            /&gt;
+          &lt;/div&gt;
+
+          <div class="futuristic-chip inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-mono tracking-[0.1em] text-white/90 mb-7">
+            <span class="w-1.5 h-1.5 rounded-full bg-electric shadow-[0_0_8px_#8B5CF6]" aria-hidden="true"></span>
+            <span>HUMAN-POWERED WEB &amp; APP STUDIO · BUILT BY REAL PEOPLE</span>
+          </div>
+        </div>
+
+        <!-- Step Progress Indicator -->
+        <div class="max-w-xl mx-auto mb-6 flex items-center justify-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em]" aria-label="Creation progress">
+          <button type="button" id="step-pill-1" class="px-3 py-1 rounded-full border border-electric/60 bg-electric/15 text-white transition-colors">
+            1. Choose
+          </button>
+          <span class="w-5 h-px bg-white/15" aria-hidden="true"></span>
+          <button type="button" id="step-pill-2" class="px-3 py-1 rounded-full border border-white/10 bg-black/40 text-muted transition-colors" disabled>
+            2. Details
+          </button>
+          <span class="w-5 h-px bg-white/15" aria-hidden="true"></span>
+          <button type="button" id="step-pill-3" class="px-3 py-1 rounded-full border border-white/10 bg-black/40 text-muted transition-colors" disabled>
+            3. Creation Plan
+          </button>
+        </div>
+
+        <!-- INTERACTIVE CREATION STUDIO CONTAINER -->
+        <div id="creation-flow" class="futuristic-panel rounded-xl p-6 sm:p-10 md:p-12" data-spotlight>
+
+          <!-- STEP 1: WHAT WOULD YOU LIKE TO CREATE? -->
+          <div id="flow-step-1" class="flow-step">
+            <div class="text-center max-w-2xl mx-auto">
+              <h1 class="text-3xl sm:text-5xl md:text-[54px] font-semibold tracking-[-0.04em] leading-[1.06]">
+                <span class="display-title">What would you like to </span><span class="accent-text">create?</span>
+              </h1>
+              <p class="mt-4 text-sm sm:text-base text-white/75 leading-relaxed">
+                Your idea deserves to exist. Choose a custom website or a genuine Android app—built by real people.
+              </p>
+            </div>
+
+            <div class="mt-9 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <!-- Option 1: Website -->
+              <button
+                type="button"
+                id="select-website-btn"
+                class="choice-card rounded-xl p-6 sm:p-7 text-left flex flex-col justify-between group"
+                aria-pressed="false"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-2xl sm:text-3xl" aria-hidden="true">🌐</span>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-electric/15 text-electric border border-electric/35">
+                      ₹10
+                    </span>
+                  </div>
+                  <h2 class="mt-5 text-xl sm:text-2xl font-semibold tracking-tight text-white group-hover:text-electric transition-colors">
+                    Website
+                  </h2>
+                  <p class="mt-2 text-sm text-muted leading-relaxed">
+                    Create your own custom website—published online or delivered as an offline-ready ZIP package.
+                  </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs font-medium text-white/90">
+                  <span>Online or Offline Website</span>
+                  <span class="text-electric group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
+                </div>
+              </button>
+
+              <!-- Option 2: Android App -->
+              <button
+                type="button"
+                id="select-app-btn"
+                class="choice-card rounded-xl p-6 sm:p-7 text-left flex flex-col justify-between group"
+                aria-pressed="false"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-2xl sm:text-3xl" aria-hidden="true">📱</span>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-electric/15 text-electric border border-electric/35">
+                      ₹100
+                    </span>
+                  </div>
+                  <h2 class="mt-5 text-xl sm:text-2xl font-semibold tracking-tight text-white group-hover:text-electric transition-colors">
+                    Android App
+                  </h2>
+                  <p class="mt-2 text-sm text-muted leading-relaxed">
+                    Turn your idea into a real Android application delivered as a genuine installable APK file.
+                  </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs font-medium text-white/90">
+                  <span>Genuine Android APK</span>
+                  <span class="text-electric group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-4 text-xs text-muted">
+              <a href="#how-it-works" class="hover:text-white transition-colors underline underline-offset-4">How It Works</a>
+              <span class="text-white/20" aria-hidden="true">·</span>
+              <a href="#whatsapp-order" class="hover:text-white transition-colors underline underline-offset-4">View WhatsApp QR</a>
+            </div>
+          </div>
+
+          <!-- STEP 2A: CHOOSE YOUR WEBSITE TYPE -->
+          <div id="flow-step-website" class="flow-step hidden">
+            <div class="flex items-center justify-between gap-3 mb-6">
+              <button type="button" id="back-from-website-btn" class="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-white transition-colors">
+                <span aria-hidden="true">←</span> Change Product
+              </button>
+              <span class="text-[11px] font-mono uppercase tracking-[0.14em] text-electric">Website · ₹10</span>
+            </div>
+
+            <h2 class="text-2xl sm:text-4xl font-semibold tracking-[-0.03em] display-title">
+              Choose Your Website Type
+            </h2>
+            <p class="mt-2 text-sm text-muted">
+              Select whether you want your website published online or packaged for offline use, then describe your idea.
+            </p>
+
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- A. Online Website -->
+              <button
+                type="button"
+                id="type-online-btn"
+                class="choice-card rounded-xl p-5 sm:p-6 text-left flex flex-col justify-between"
+                aria-pressed="true"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-mono uppercase tracking-wider text-electric">Option A</span>
+                    <span class="text-xs font-mono font-semibold text-white">₹10</span>
+                  </div>
+                  <h3 class="mt-3 text-lg font-semibold text-white">Online Website</h3>
+                  <ul class="mt-2.5 space-y-1.5 text-xs text-muted leading-relaxed">
+                    <li>• Accessible through the internet via a live link</li>
+                    <li>• Built and published online by our human team</li>
+                  </ul>
+                </div>
+              </button>
+
+              <!-- B. Offline Website -->
+              <button
+                type="button"
+                id="type-offline-btn"
+                class="choice-card rounded-xl p-5 sm:p-6 text-left flex flex-col justify-between"
+                aria-pressed="false"
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-mono uppercase tracking-wider text-electric">Option B</span>
+                    <span class="text-xs font-mono font-semibold text-white">₹10</span>
+                  </div>
+                  <h3 class="mt-3 text-lg font-semibold text-white">Offline Website</h3>
+                  <ul class="mt-2.5 space-y-1.5 text-xs text-muted leading-relaxed">
+                    <li>• Downloadable custom website delivered as a ZIP</li>
+                    <li>• Works without internet wherever technically possible</li>
+                  </ul>
+                </div>
+              </button>
+            </div>
+
+            <!-- Project Description -->
+            <div class="mt-6">
+              <label for="website-idea-input" class="block text-xs font-mono uppercase tracking-[0.12em] text-white/85 mb-2">
+                Describe Your Website Idea
+              </label>
+              <textarea
+                id="website-idea-input"
+                rows="3"
+                placeholder="Tell us what kind of website you imagine (pages, purpose, style, or features)..."
+                class="flow-textarea w-full rounded-lg px-4 py-3 text-sm leading-relaxed resize-y"
+              ></textarea>
+              <p id="website-idea-error" class="mt-1.5 text-xs text-rose-400 hidden">
+                Please share a brief description of your website idea before continuing.
+              </p>
+            </div>
+
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <p class="text-xs text-muted">
+                No payment is charged here. You will review your Creation Plan next.
+              </p>
+              <button
+                type="button"
+                id="website-continue-btn"
+                class="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-md text-sm font-medium"
+              >
+                Review Your Creation Plan →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2B: CREATE YOUR ANDROID APP -->
+          <div id="flow-step-app" class="flow-step hidden">
+            <div class="flex items-center justify-between gap-3 mb-6">
+              <button type="button" id="back-from-app-btn" class="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-white transition-colors">
+                <span aria-hidden="true">←</span> Change Product
+              </button>
+              <span class="text-[11px] font-mono uppercase tracking-[0.14em] text-electric">Android App · ₹100</span>
+            </div>
+
+            <h2 class="text-2xl sm:text-4xl font-semibold tracking-[-0.03em] display-title">
+              Create Your Android App
+            </h2>
+            <p class="mt-2 text-sm sm:text-base text-white/80">
+              Turn your idea into a real Android application.
+            </p>
+
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
+              <div class="rounded-lg border border-white/[0.1] bg-black/50 p-4">
+                <p class="font-mono uppercase tracking-wider text-muted">Price</p>
+                <p class="mt-1.5 text-lg font-semibold text-white">₹100 <span class="text-xs font-normal text-muted">per app</span></p>
+              </div>
+              <div class="rounded-lg border border-white/[0.1] bg-black/50 p-4">
+                <p class="font-mono uppercase tracking-wider text-muted">Deliverable</p>
+                <p class="mt-1.5 text-sm font-semibold text-white">Genuine Android APK</p>
+              </div>
+              <div class="rounded-lg border border-white/[0.1] bg-black/50 p-4">
+                <p class="font-mono uppercase tracking-wider text-muted">Craftsmanship</p>
+                <p class="mt-1.5 text-sm font-semibold text-white">Built by Real People</p>
+              </div>
+            </div>
+
+            <p class="mt-4 text-xs text-muted leading-relaxed">
+              Every app is built as a genuine installable Android APK file (never a mock download) and delivered after your order is discussed and confirmed on WhatsApp.
+            </p>
+
+            <!-- App Description -->
+            <div class="mt-6">
+              <label for="app-idea-input" class="block text-xs font-mono uppercase tracking-[0.12em] text-white/85 mb-2">
+                Describe Your Android App Idea
+              </label>
+              <textarea
+                id="app-idea-input"
+                rows="3"
+                placeholder="Tell us what your Android app should do, who it is for, and key screens you imagine..."
+                class="flow-textarea w-full rounded-lg px-4 py-3 text-sm leading-relaxed resize-y"
+              ></textarea>
+              <p id="app-idea-error" class="mt-1.5 text-xs text-rose-400 hidden">
+                Please share a brief description of your Android app idea before continuing.
+              </p>
+            </div>
+
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <p class="text-xs text-muted">
+                No payment is charged here. You will review your Creation Plan next.
+              </p>
+              <button
+                type="button"
+                id="app-continue-btn"
+                class="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-md text-sm font-medium"
+              >
+                Review Your Creation Plan →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3: YOUR CREATION PLAN (ORDER SUMMARY BEFORE WHATSAPP) -->
+          <div id="flow-step-summary" class="flow-step hidden">
+            <div class="flex items-center justify-between gap-3 mb-6">
+              <button type="button" id="back-from-summary-btn" class="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-white transition-colors">
+                <span aria-hidden="true">←</span> Edit Details
+              </button>
+              <button type="button" id="reset-flow-btn" class="text-xs font-medium text-muted hover:text-electric transition-colors">
+                Change Product
+              </button>
+            </div>
+
+            <p class="text-[11px] font-mono uppercase tracking-[0.16em] text-electric">Order Summary</p>
+            <h2 class="mt-1.5 text-2xl sm:text-4xl font-semibold tracking-[-0.03em] display-title">
+              Your Creation Plan
+            </h2>
+            <p class="mt-2 text-sm text-muted">
+              Review your details below. When you click Continue to WhatsApp, your message will be prepared for you to review and send.
+            </p>
+
+            <!-- Structured Plan Summary -->
+            <div class="mt-6 rounded-xl border border-white/[0.12] bg-black/60 divide-y divide-white/[0.08] text-sm">
+              <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+                <span class="text-muted">Product</span>
+                <span id="plan-product" class="font-semibold text-white">Website</span>
+              </div>
+              <div id="plan-type-row" class="px-5 py-3.5 flex items-center justify-between gap-4">
+                <span class="text-muted">Type</span>
+                <span id="plan-type" class="font-medium text-white">Online Website</span>
+              </div>
+              <div class="px-5 py-3.5 flex items-center justify-between gap-4">
+                <span class="text-muted">Price</span>
+                <span id="plan-price" class="font-mono font-semibold text-electric text-base">₹10</span>
+              </div>
+              <div class="px-5 py-4">
+                <p class="text-muted text-xs font-mono uppercase tracking-wider mb-1.5">Project Description</p>
+                <p id="plan-description" class="text-white/90 text-sm leading-relaxed whitespace-pre-wrap"></p>
+              </div>
+            </div>
+
+            <!-- Prepared WhatsApp Message Preview -->
+            <div class="mt-5 rounded-lg border border-white/[0.08] bg-[#0B0B10]/90 p-4">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-muted">Prepared WhatsApp Message</span>
+                <button type="button" id="copy-plan-msg-btn" class="text-xs font-medium text-electric hover:text-white transition-colors">
+                  Copy Message
+                </button>
+              </div>
+              <pre id="plan-whatsapp-preview" class="text-xs text-white/80 font-mono whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+
+            <!-- Final Continue to WhatsApp CTA -->
+            <div class="mt-7 flex flex-col sm:flex-row items-center gap-3">
+              <a
+                id="plan-whatsapp-cta"
+                href="https://wa.me/message/SS6WR75ZBIJNO1?src=qr"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary w-full sm:flex-1 inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-md text-sm sm:text-base font-medium"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                </svg>
+                Continue to WhatsApp →
+              </a>
+              <a
+                href="#whatsapp-order"
+                class="btn-secondary w-full sm:w-auto inline-flex items-center justify-center px-5 py-4 rounded-md text-xs sm:text-sm font-medium whitespace-nowrap"
+              >
+                Scan QR Instead
+              </a>
+            </div>
+            <p class="mt-3 text-center text-xs text-muted">
+              Your order will be discussed and confirmed directly on WhatsApp Business.
+            </p>
+          </div>
+        </div>
+
+        <!-- Subtle Scroll Cue -->
+        <div class="mt-10 flex flex-col items-center">
+          <a href="#whatsapp-order" class="group inline-flex flex-col items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-muted hover:text-white transition-colors">
+            <span>Direct WhatsApp &amp; QR Below</span>
+            <span class="w-5 h-8 rounded-full border border-white/20 group-hover:border-electric/60 flex items-start justify-center p-1.5 transition-colors">
+              <span class="w-1 h-1.5 rounded-full bg-electric scroll-cue-dot"></span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHATSAPP BUSINESS INTEGRATION SECTION (IMMEDIATE CONVERSION HUB) -->
+    <section id="whatsapp-order" class="py-20 sm:py-28 border-b border-white/[0.08]">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8 reveal">
+        <div class="futuristic-panel rounded-xl p-8 sm:p-12 text-center" data-spotlight>
+          <p class="text-[11px] font-mono font-medium uppercase tracking-[0.18em] text-electric">Direct Ordering · WhatsApp Business</p>
+          <h2 class="mt-3 text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.035em] display-title">
+            Order Through WhatsApp
+          </h2>
+          <p class="mt-4 text-sm sm:text-base text-muted leading-relaxed max-w-lg mx-auto">
+            Tap below to open our official WhatsApp chat for ₹10 billing guidance and to share your website idea directly with our team.
+          </p>
+
+          <!-- Primary WhatsApp Button & Direct URL -->
+          <div class="mt-8 flex flex-col items-center">
+            <a
+              href="https://wa.me/message/SS6WR75ZBIJNO1?src=qr"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary w-full sm:w-auto min-w-[280px] inline-flex items-center justify-center gap-2.5 px-9 py-4 rounded-md text-sm sm:text-base font-medium"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+              </svg>
+              Continue to WhatsApp →
+            </a>
+
+            <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-2.5 rounded-md border border-white/[0.09] bg-black/60 text-xs">
+              <a
+                href="https://wa.me/message/SS6WR75ZBIJNO1?src=qr"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-mono text-white/75 hover:text-white transition-colors break-all"
+              >
+                https://wa.me/message/SS6WR75ZBIJNO1?src=qr
+              </a>
+              <span class="text-white/15" aria-hidden="true">|</span>
+              <button
+                id="copy-wa-link-btn"
+                type="button"
+                class="inline-flex items-center gap-1.5 text-electric hover:text-white font-medium transition-colors"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copy WhatsApp Link
+              </button>
+            </div>
+          </div>
+
+          <!-- Hairline Divider -->
+          <div class="my-9 flex items-center gap-4 max-w-xs mx-auto" aria-hidden="true">
+            <span class="flex-1 h-px bg-white/[0.08]"></span>
+            <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-muted">Or Scan QR</span>
+            <span class="flex-1 h-px bg-white/[0.08]"></span>
+          </div>
+
+          <!-- Original Official WhatsApp Business QR Code Directly Below Button -->
+          <div class="max-w-xs mx-auto flex flex-col items-center">
+            <div class="qr-stage">
+              <span class="qr-corner qr-corner-tl" aria-hidden="true"></span>
+              <span class="qr-corner qr-corner-tr" aria-hidden="true"></span>
+              <span class="qr-corner qr-corner-bl" aria-hidden="true"></span>
+              <span class="qr-corner qr-corner-br" aria-hidden="true"></span>
+
+              <!-- Pure White Quiet Zone for Sharp Scannability -->
+              <div class="bg-white p-5 sm:p-6 rounded-md inline-flex items-center justify-center shadow-lg">
+                <img
+                  id="whatsapp-qr-img"
+                  src="qr.png"
+                  alt="Official πbox WhatsApp Business QR code — scan to open chat"
+                  class="w-52 h-auto sm:w-56 qr-sharp block select-none"
+                  data-qr-fallback
+                />
+              </div>
+            </div>
+
+            <p class="mt-4 text-xs text-muted leading-relaxed">
+              Point your phone camera to open the chat and receive automated ₹10 payment instructions.
+            </p>
+
+            <!-- Enlarge & Save Actions -->
+            <div class="mt-5 w-full grid grid-cols-2 gap-2.5">
+              <button
+                id="enlarge-qr-btn"
+                type="button"
+                class="btn-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-md text-xs font-medium"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+                Enlarge QR
+              </button>
+              <button
+                id="save-qr-btn"
+                type="button"
+                class="btn-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-md text-xs font-medium"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Save QR Image
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING SECTION -->
+    <section id="pricing" class="py-24 sm:py-32 border-b border-white/[0.08]">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8">
+        <div class="max-w-xl mx-auto text-center reveal">
+          <p class="text-[11px] font-mono font-medium uppercase tracking-[0.18em] text-electric">Transparent Pricing</p>
+          <h2 class="mt-3 text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.035em] display-title">
+            Simple, one-time pricing.
+          </h2>
+          <p class="mt-4 text-base text-muted">
+            No subscriptions. No hidden charges. Discuss and confirm on WhatsApp after reviewing your plan.
+          </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 reveal">
+          <!-- Website Card: ₹10 -->
+          <div class="futuristic-panel rounded-xl border-electric/45 p-8 sm:p-10 flex flex-col justify-between" data-spotlight>
+            <div>
+              <div class="flex items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
+                <div>
+                  <p class="text-xs font-mono uppercase tracking-[0.14em] text-electric font-medium">🌐 Website Creation</p>
+                  <p class="mt-1 text-sm text-muted">Online or Offline ZIP</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-[11px] font-mono font-medium bg-electric/15 text-electric border border-electric/35">
+                  One-Time
+                </span>
+              </div>
+
+              <div class="py-7 flex items-baseline gap-2.5">
+                <span class="text-6xl sm:text-7xl font-semibold tracking-[-0.05em] display-title">₹10</span>
+                <span class="text-sm font-mono uppercase tracking-wider text-muted">per website</span>
+              </div>
+
+              <p class="text-sm text-white/80 leading-relaxed">
+                Turn your imagination into a real website. Choose an online published website or a downloadable offline ZIP package.
+              </p>
+
+              <ul class="mt-6 space-y-3 text-sm text-white/90 border-t border-white/[0.08] pt-6">
+                <li class="flex items-start gap-3">
+                  <span class="w-5 h-5 rounded-full bg-electric/15 border border-electric/40 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-3 h-3 text-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                  <span>Designed and developed by real people, never AI</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-5 h-5 rounded-full bg-electric/15 border border-electric/40 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-3 h-3 text-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                  <span>Online published site or offline downloadable ZIP</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-5 h-5 rounded-full bg-electric/15 border border-electric/40 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-3 h-3 text-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                  <span>Confirmed directly via WhatsApp Business</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-8">
+              <button
+                type="button"
+                id="pricing-website-btn"
+                class="btn-primary w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md text-sm font-medium"
+              >
+                Start Website Plan (₹10) →
+              </button>
+            </div>
+          </div>
+
+          <!-- Android App Card: ₹100 -->
+          <div class="futuristic-panel rounded-xl border-white/[0.14] p-8 sm:p-10 flex flex-col justify-between" data-spotlight>
+            <div>
+              <div class="flex items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
+                <div>
+                  <p class="text-xs font-mono uppercase tracking-[0.14em] text-electric font-medium">📱 Android App Creation</p>
+                  <p class="mt-1 text-sm text-muted">Genuine Installable APK</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-[11px] font-mono font-medium bg-electric/15 text-electric border border-electric/35">
+                  One-Time
+                </span>
+              </div>
+
+              <div class="py-7 flex items-baseline gap-2.5">
+                <span class="text-6xl sm:text-7xl font-semibold tracking-[-0.05em] display-title">₹100</span>
+                <span class="text-sm font-mono uppercase tracking-wider text-muted">per app</span>
+              </div>
+
+              <p class="text-sm text-white/80 leading-relaxed">
+                Turn your idea into a real Android application. Built by our human team and delivered as a genuine APK file you can install.
+              </p>
+
+              <ul class="mt-6 space-y-3 text-sm text-white/90 border-t border-white/[0.08] pt-6">
+                <li class="flex items-start gap-3">
+                  <span class="w-5 h-5 rounded-full bg-electric/15 border border-electric/40 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-3 h-3 text-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                  <span>Genuine Android APK deliverable (no mock files)</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-5 h-5 rounded-full bg-electric/15 border border-electric/40 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-3 h-3 text-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                  <span>Built by real developers based on your app idea</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-5 h-5 rounded-full bg-electric/15 border border-electric/40 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-3 h-3 text-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                  <span>Confirmed directly via WhatsApp Business</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-8">
+              <button
+                type="button"
+                id="pricing-app-btn"
+                class="btn-primary w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md text-sm font-medium"
+              >
+                Start Android App Plan (₹100) →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS SECTION -->
+    <section id="how-it-works" class="py-24 sm:py-32 border-b border-white/[0.08]">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div class="max-w-2xl reveal">
+          <p class="text-[11px] font-mono font-medium uppercase tracking-[0.18em] text-electric">How It Works</p>
+          <h2 class="mt-3 text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.035em] display-title">
+            Three steps from idea to live website.
+          </h2>
+          <p class="mt-4 text-base text-muted leading-relaxed">
+            No drag-and-drop editors. No automated AI templates. Just a direct conversation with real people who build websites.
+          </p>
+        </div>
+
+        <div class="mt-14 grid grid-cols-1 md:grid-cols-3 gap-5 reveal">
+          <!-- Step 01 -->
+          <article class="futuristic-panel rounded-xl p-8 sm:p-9 flex flex-col justify-between" data-spotlight>
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-electric/15 border border-electric/35 font-mono text-xs font-semibold text-electric">01</span>
+                <span class="w-10 h-px bg-white/15" aria-hidden="true"></span>
+              </div>
+              <h3 class="mt-7 text-xl font-semibold tracking-tight text-white">
+                01 — Share Your Idea
+              </h3>
+              <p class="mt-3 text-sm text-muted leading-relaxed">
+                Tell us what kind of website you want.
+              </p>
+            </div>
+            <p class="mt-8 pt-5 border-t border-white/[0.08] text-xs text-muted">
+              Business page, portfolio, project, or something completely original.
+            </p>
+          </article>
+
+          <!-- Step 02 -->
+          <article class="futuristic-panel rounded-xl p-8 sm:p-9 flex flex-col justify-between" data-spotlight>
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-electric/15 border border-electric/35 font-mono text-xs font-semibold text-electric">02</span>
+                <span class="w-10 h-px bg-white/15" aria-hidden="true"></span>
+              </div>
+              <h3 class="mt-7 text-xl font-semibold tracking-tight text-white">
+                02 — Connect With πbox
+              </h3>
+              <p class="mt-3 text-sm text-muted leading-relaxed">
+                Continue to our WhatsApp Business account to discuss your website and complete your order.
+              </p>
+            </div>
+            <p class="mt-8 pt-5 border-t border-white/[0.08] text-xs text-muted">
+              Automated greeting with clear ₹10 payment instructions inside WhatsApp.
+            </p>
+          </article>
+
+          <!-- Step 03 -->
+          <article class="futuristic-panel rounded-xl p-8 sm:p-9 flex flex-col justify-between" data-spotlight>
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-electric/15 border border-electric/35 font-mono text-xs font-semibold text-electric">03</span>
+                <span class="w-10 h-px bg-white/15" aria-hidden="true"></span>
+              </div>
+              <h3 class="mt-7 text-xl font-semibold tracking-tight text-white">
+                03 — We Build It
+              </h3>
+              <p class="mt-3 text-sm text-muted leading-relaxed">
+                Real people design, develop and deliver your website.
+              </p>
+            </div>
+            <p class="mt-8 pt-5 border-t border-white/[0.08] text-xs text-muted">
+              Hand-crafted by our human team once your payment is personally confirmed.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- OUR SERVICES SECTION -->
+    <section id="services" class="py-24 sm:py-32 border-b border-white/[0.08]">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 reveal">
+          <div class="max-w-2xl">
+            <p class="text-[11px] font-mono font-medium uppercase tracking-[0.18em] text-electric">Our Services</p>
+            <h2 class="mt-3 text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.035em] display-title">
+              Real websites, crafted for real ideas.
+            </h2>
+          </div>
+          <p class="text-sm text-muted max-w-sm leading-relaxed">
+            Whether you are launching a local business, showcasing personal work, or bringing a creative concept online, our team builds it by hand.
+          </p>
+        </div>
+
+        <div class="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 reveal">
+          <div class="p-7 rounded-xl futuristic-panel" data-spotlight>
+            <div class="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.1] flex items-center justify-center text-electric">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <h3 class="mt-5 text-base font-semibold text-white">Business &amp; Brand Sites</h3>
+            <p class="mt-2.5 text-sm text-muted leading-relaxed">
+              Clean storefronts and company websites that present your work professionally to customers.
+            </p>
+          </div>
+
+          <div class="p-7 rounded-xl futuristic-panel" data-spotlight>
+            <div class="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.1] flex items-center justify-center text-electric">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+            </div>
+            <h3 class="mt-5 text-base font-semibold text-white">Personal Portfolios</h3>
+            <p class="mt-2.5 text-sm text-muted leading-relaxed">
+              Focused pages for creators, students, freelancers, and professionals to showcase projects.
+            </p>
+          </div>
+
+          <div class="p-7 rounded-xl futuristic-panel" data-spotlight>
+            <div class="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.1] flex items-center justify-center text-electric">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="12" y1="3" x2="12" y2="21"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+              </svg>
+            </div>
+            <h3 class="mt-5 text-base font-semibold text-white">Landing &amp; Launch Pages</h3>
+            <p class="mt-2.5 text-sm text-muted leading-relaxed">
+              Dedicated pages for products, events, communities, or new ideas ready to go live.
+            </p>
+          </div>
+
+          <div class="p-7 rounded-xl futuristic-panel" data-spotlight>
+            <div class="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.1] flex items-center justify-center text-electric">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M12 2L2 19h20L12 2z"></path>
+                <circle cx="12" cy="14" r="1.5"></circle>
+              </svg>
+            </div>
+            <h3 class="mt-5 text-base font-semibold text-white">Custom Concepts</h3>
+            <p class="mt-2.5 text-sm text-muted leading-relaxed">
+              Have something unusual in mind? Describe it on WhatsApp and our people will shape it with you.
+            </p>
+          </div>
+        </div>
+
+        <!-- Human vs AI Clarity Strip -->
+        <div class="mt-8 p-7 sm:p-9 rounded-xl futuristic-panel flex flex-col md:flex-row md:items-center justify-between gap-6 reveal" data-spotlight>
+          <div>
+            <p class="text-base font-semibold text-white">πbox is not an AI website builder.</p>
+            <p class="mt-1.5 text-sm text-muted max-w-2xl leading-relaxed">
+              Your website is never auto-generated by a prompt box. Real human beings listen to your idea on WhatsApp, design the layout, write the code, and deliver the finished site.
+            </p>
+          </div>
+          <a
+            href="#pricing"
+            class="btn-secondary shrink-0 inline-flex items-center justify-center px-5 py-2.5 rounded-md text-xs font-medium"
+          >
+            See Pricing
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT πbox SECTION -->
+    <section id="about" class="py-24 sm:py-32 border-b border-white/[0.08]">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div class="futuristic-panel rounded-xl p-8 sm:p-12 md:p-14 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start reveal" data-spotlight>
+          <div class="lg:col-span-4">
+            <p class="text-[11px] font-mono font-medium uppercase tracking-[0.18em] text-electric">About πbox</p>
+            <div class="mt-5">
+              <img
+                src="logo.png"
+                alt="πbox"
+                class="h-10 w-auto object-contain"
+                data-logo-fallback
+              />
+            </div>
+            <p class="mt-4 text-sm text-muted">
+              Your idea. Our people. A real website.
+            </p>
+          </div>
+
+          <div class="lg:col-span-8">
+            <blockquote class="text-2xl sm:text-3xl font-medium tracking-[-0.025em] leading-snug text-white">
+              At πbox, we believe every great idea deserves a place on the internet. We're here to make website creation simple and accessible. You bring the imagination. Our people bring the technical skills.
+            </blockquote>
+
+            <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-8 pt-8 border-t border-white/[0.08]">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Built by real people</h3>
+                <p class="mt-2 text-sm text-muted leading-relaxed">
+                  We do not run an automated AI website generator. Every website is thought through, designed, and built by real humans who understand what you are trying to create.
+                </p>
+              </div>
+              <div>
+                <h3 class="text-sm font-semibold text-white">Accessible by design</h3>
+                <p class="mt-2 text-sm text-muted leading-relaxed">
+                  Great ideas shouldn't stay stuck in a notebook because getting a website feels expensive or technical. For ₹10, you can talk to our team on WhatsApp and get started.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section id="faq" class="py-24 sm:py-32 border-b border-white/[0.08]">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8">
+        <div class="text-center reveal">
+          <p class="text-[11px] font-mono font-medium uppercase tracking-[0.18em] text-electric">FAQ</p>
+          <h2 class="mt-3 text-3xl sm:text-4xl font-semibold tracking-[-0.03em] display-title">
+            Frequently Asked Questions
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-muted">
+            Clear, honest answers about how πbox works.
+          </p>
+        </div>
+
+        <div class="mt-12 futuristic-panel rounded-xl px-6 sm:px-8 divide-y divide-white/[0.08] reveal" id="faq-list" data-spotlight>
+          <!-- Q1 -->
+          <div class="faq-item">
+            <button
+              type="button"
+              class="faq-trigger w-full py-5 text-left flex items-center justify-between gap-4 text-sm sm:text-base font-medium text-white hover:text-electric transition-colors"
+              aria-expanded="false"
+              aria-controls="faq-panel-1"
+            >
+              <span>What is πbox?</span>
+              <span class="faq-chevron text-muted text-xl leading-none shrink-0" aria-hidden="true">+</span>
+            </button>
+            <div id="faq-panel-1" class="faq-panel" data-open="false">
+              <div>
+                <p class="pb-5 text-sm text-muted leading-relaxed">
+                  πbox is a human-powered website creation service. You share your idea for a website with us on WhatsApp Business, and real people on our team design, build, and deliver your website for ₹10.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="faq-item">
+            <button
+              type="button"
+              class="faq-trigger w-full py-5 text-left flex items-center justify-between gap-4 text-sm sm:text-base font-medium text-white hover:text-electric transition-colors"
+              aria-expanded="false"
+              aria-controls="faq-panel-2"
+            >
+              <span>Are the websites built by real people?</span>
+              <span class="faq-chevron text-muted text-xl leading-none shrink-0" aria-hidden="true">+</span>
+            </button>
+            <div id="faq-panel-2" class="faq-panel" data-open="false">
+              <div>
+                <p class="pb-5 text-sm text-muted leading-relaxed">
+                  Yes. πbox is not an AI website builder. Real human designers and developers read your requirements, communicate with you on WhatsApp, and build your website by hand.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="faq-item">
+            <button
+              type="button"
+              class="faq-trigger w-full py-5 text-left flex items-center justify-between gap-4 text-sm sm:text-base font-medium text-white hover:text-electric transition-colors"
+              aria-expanded="false"
+              aria-controls="faq-panel-3"
+            >
+              <span>How much does it cost?</span>
+              <span class="faq-chevron text-muted text-xl leading-none shrink-0" aria-hidden="true">+</span>
+            </button>
+            <div id="faq-panel-3" class="faq-panel" data-open="false">
+              <div>
+                <p class="pb-5 text-sm text-muted leading-relaxed">
+                  Custom websites (online or offline ZIP) are ₹10, and genuine Android apps (APK) are ₹100 per app. There are no subscriptions or hidden charges.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q4 -->
+          <div class="faq-item">
+            <button
+              type="button"
+              class="faq-trigger w-full py-5 text-left flex items-center justify-between gap-4 text-sm sm:text-base font-medium text-white hover:text-electric transition-colors"
+              aria-expanded="false"
+              aria-controls="faq-panel-4"
+            >
+              <span>How do I place an order?</span>
+              <span class="faq-chevron text-muted text-xl leading-none shrink-0" aria-hidden="true">+</span>
+            </button>
+            <div id="faq-panel-4" class="faq-panel" data-open="false">
+              <div>
+                <p class="pb-5 text-sm text-muted leading-relaxed">
+                  Click any "Build My Website" or "Continue to WhatsApp" button, or scan our official WhatsApp Business QR code. Send us a message and tell us about the website you have in mind.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q5 -->
+          <div class="faq-item">
+            <button
+              type="button"
+              class="faq-trigger w-full py-5 text-left flex items-center justify-between gap-4 text-sm sm:text-base font-medium text-white hover:text-electric transition-colors"
+              aria-expanded="false"
+              aria-controls="faq-panel-5"
+            >
+              <span>How do I pay?</span>
+              <span class="faq-chevron text-muted text-xl leading-none shrink-0" aria-hidden="true">+</span>
+            </button>
+            <div id="faq-panel-5" class="faq-panel" data-open="false">
+              <div>
+                <p class="pb-5 text-sm text-muted leading-relaxed">
+                  All payment instructions are provided inside our official WhatsApp Business chat right after you message us. You do not enter any card or payment details on this website. Once you complete the ₹10 payment following those instructions, we personally confirm it in the chat before work begins.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q6 -->
+          <div class="faq-item">
+            <button
+              type="button"
+              class="faq-trigger w-full py-5 text-left flex items-center justify-between gap-4 text-sm sm:text-base font-medium text-white hover:text-electric transition-colors"
+              aria-expanded="false"
+              aria-controls="faq-panel-6"
+            >
+              <span>How will I receive my website?</span>
+              <span class="faq-chevron text-muted text-xl leading-none shrink-0" aria-hidden="true">+</span>
+            </button>
+            <div id="faq-panel-6" class="faq-panel" data-open="false">
+              <div>
+                <p class="pb-5 text-sm text-muted leading-relaxed">
+                  After your payment is confirmed and our team finishes building your website, we deliver it directly to you through your WhatsApp Business conversation.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Q7 -->
+          <div class="faq-item">
+            <button
+              type="button"
+              class="faq-trigger w-full py-5 text-left flex items-center justify-between gap-4 text-sm sm:text-base font-medium text-white hover:text-electric transition-colors"
+              aria-expanded="false"
+              aria-controls="faq-panel-7"
+            >
+              <span>Can I discuss my idea before ordering?</span>
+              <span class="faq-chevron text-muted text-xl leading-none shrink-0" aria-hidden="true">+</span>
+            </button>
+            <div id="faq-panel-7" class="faq-panel" data-open="false">
+              <div>
+                <p class="pb-5 text-sm text-muted leading-relaxed">
+                  Absolutely. Message us on WhatsApp Business anytime to talk through what you imagine before completing your order.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  &lt;/main&gt;
+
+  &lt;!-- FOOTER --&gt;
+  &lt;footer class=&quot;bg-black/80 backdrop-blur-md pt-16 pb-12&quot;&gt;
+    &lt;div class=&quot;max-w-6xl mx-auto px-5 sm:px-8&quot;&gt;
+      &lt;div class=&quot;grid grid-cols-1 md:grid-cols-12 gap-12 pb-14 border-b border-white/[0.08]&quot;&gt;
+        &lt;!-- Brand Column --&gt;
+        &lt;div class=&quot;md:col-span-5&quot;&gt;
+          &lt;a href=&quot;#home&quot; aria-label=&quot;πbox Home&quot; class=&quot;inline-block&quot;&gt;
+            &lt;img
+              src=&quot;logo.png&quot;
+              alt=&quot;πbox&quot;
+              class=&quot;h-8 w-auto object-contain&quot;
+              data-logo-fallback
+            /&gt;
+          &lt;/a&gt;
+          &lt;p class=&quot;mt-4 text-sm text-white font-medium&quot;&gt;
+            Your idea. Our people. A real website.
+          &lt;/p&gt;
+          &lt;p class=&quot;mt-2.5 text-sm text-muted leading-relaxed max-w-sm&quot;&gt;
+            A human-powered website creation service. Share what you imagine and our people will build your website for ₹10.
+          &lt;/p&gt;
+        &lt;/div&gt;
+
+        <!-- Navigation Links -->
+        <div class="md:col-span-3">
+          <h3 class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-white">Navigation</h3>
+          <ul class="mt-4 space-y-2.5 text-sm text-muted">
+            <li><a href="#home" class="hover:text-white transition-colors">Home</a></li>
+            <li><a href="#whatsapp-order" class="hover:text-white transition-colors">Contact</a></li>
+            <li><a href="#pricing" class="hover:text-white transition-colors">Pricing</a></li>
+            <li><a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a></li>
+            <li><a href="#services" class="hover:text-white transition-colors">Our Services</a></li>
+            <li><a href="#about" class="hover:text-white transition-colors">About</a></li>
+            <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
+          </ul>
+        </div>
+
+        <!-- WhatsApp Business Contact with QR Code -->
+        <div class="md:col-span-4">
+          <h3 class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-white">WhatsApp Business</h3>
+          <div class="mt-4 flex items-start gap-4">
+            <button
+              type="button"
+              id="footer-qr-btn"
+              class="bg-white p-2 rounded shrink-0 hover:opacity-95 transition-opacity"
+              aria-label="Enlarge πbox WhatsApp Business QR code"
+            >
+              <img
+                src="qr.png"
+                alt="πbox WhatsApp Business QR code"
+                class="w-20 h-auto qr-sharp block"
+                data-qr-fallback
+              />
+            </button>
+            <div class="text-xs text-muted leading-relaxed">
+              <p>Scan to message our official WhatsApp Business account or open the chat directly.</p>
+              <a
+                href="https://wa.me/message/SS6WR75ZBIJNO1?src=qr"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-electric hover:text-white transition-colors"
+              >
+                Continue to WhatsApp →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Copyright Row -->
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+        <p>© 2026 πbox. All rights reserved.</p>
+        <div class="flex items-center gap-5">
+          <span>Built by real people</span>
+          <button
+            id="replay-intro-btn"
+            type="button"
+            class="hover:text-white transition-colors underline underline-offset-4"
+          >
+            Replay Intro
+          </button>
+        </div>
+      </div>
+    </div>
+  &lt;/footer&gt;
+
+  &lt;!-- ENLARGED QR CODE MODAL --&gt;
+  &lt;div
+    id=&quot;qr-modal&quot;
+    class=&quot;fixed inset-0 z-[90] hidden items-center justify-center bg-black/90 backdrop-blur-md p-5&quot;
+    role=&quot;dialog&quot;
+    aria-modal=&quot;true&quot;
+    aria-labelledby=&quot;qr-modal-title&quot;
+  &gt;
+    &lt;div class=&quot;relative w-full max-w-sm rounded-xl futuristic-panel p-7 text-center shadow-2xl&quot;&gt;
+      &lt;button
+        id=&quot;close-qr-modal-btn&quot;
+        type=&quot;button&quot;
+        class=&quot;absolute top-4 right-4 w-8 h-8 rounded-md border border-white/10 text-muted hover:text-white hover:border-white/25 inline-flex items-center justify-center transition-colors&quot;
+        aria-label=&quot;Close QR code modal&quot;
+      &gt;
+        &lt;svg class=&quot;w-4 h-4&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;line x1=&quot;18&quot; y1=&quot;6&quot; x2=&quot;6&quot; y2=&quot;18&quot;&gt;&lt;/line&gt;
+          &lt;line x1=&quot;6&quot; y1=&quot;6&quot; x2=&quot;18&quot; y2=&quot;18&quot;&gt;&lt;/line&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+
+      <h3 id="qr-modal-title" class="text-base font-semibold text-white">Scan to Order on WhatsApp</h3>
+      <p class="mt-1.5 text-xs text-muted">Official πbox WhatsApp Business</p>
+
+      <div class="mt-6 bg-white p-6 rounded-md inline-flex items-center justify-center">
+        <img
+          src="qr.png"
+          alt="Enlarged πbox WhatsApp Business QR code"
+          class="w-64 h-auto max-w-full qr-sharp block"
+          data-qr-fallback
+        />
+      </div>
+
+      <div class="mt-6 flex flex-col gap-2.5">
+        <a
+          href="https://wa.me/message/SS6WR75ZBIJNO1?src=qr"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary w-full inline-flex items-center justify-center px-4 py-3 rounded-md text-xs font-medium"
+        >
+          Continue to WhatsApp →
+        </a>
+        <button
+          id="modal-save-qr-btn"
+          type="button"
+          class="btn-secondary w-full inline-flex items-center justify-center px-4 py-2.5 rounded-md text-xs font-medium"
+        >
+          Save QR Image
+        </button>
+      </div>
+    </div>
+  &lt;/div&gt;
+
+  &lt;!-- TOAST NOTIFICATION --&gt;
+  &lt;div
+    id=&quot;toast&quot;
+    role=&quot;status&quot;
+    aria-live=&quot;polite&quot;
+    class=&quot;fixed bottom-6 left-1/2 -translate-x-1/2 z-[110] px-4 py-2.5 rounded-md bg-surface border border-electric/35 text-xs font-medium text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-200&quot;
+  &gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    (function () {
+      &#39;use strict&#39;;
+
+      var WHATSAPP_URL = &#39;https://wa.me/message/SS6WR75ZBIJNO1?src=qr&#39;;
+      var WHATSAPP_ANDROID_INTENT =
+        &#39;intent://wa.me/message/SS6WR75ZBIJNO1?src=qr#Intent;scheme=https;package=com.whatsapp;S.browser_fallback_url=&#39; +
+        encodeURIComponent(WHATSAPP_URL) + &#39;;end&#39;;
+
+      // Prefer regular WhatsApp (com.whatsapp) on Android when both WhatsApp &amp; WhatsApp Business are installed
+      var isAndroid = /Android/i.test(navigator.userAgent || &#39;&#39;);
+      if (isAndroid) {
+        document.querySelectorAll(&#39;a[href=&quot;&#39; + WHATSAPP_URL + &#39;&quot;]&#39;).forEach(function (link) {
+          link.addEventListener(&#39;click&#39;, function (e) {
+            e.preventDefault();
+            window.location.href = WHATSAPP_ANDROID_INTENT;
+          });
+        });
+      }
+      var INTRO_STORAGE_KEY = &#39;pibox_intro_seen_v1&#39;;
+
+      // --- Graceful broken image handling ---
+      document.querySelectorAll(&#39;img[data-logo-fallback]&#39;).forEach(function (img) {
+        img.addEventListener(&#39;error&#39;, function () {
+          var span = document.createElement(&#39;span&#39;);
+          span.className = &#39;text-xl font-semibold tracking-tight text-white&#39;;
+          span.innerHTML = &#39;&lt;span style=&quot;color:#8B5CF6&quot;&gt;π&lt;/span&gt;box&#39;;
+          img.replaceWith(span);
+        });
+      });
+
+      document.querySelectorAll(&#39;img[data-qr-fallback]&#39;).forEach(function (img) {
+        img.addEventListener(&#39;error&#39;, function () {
+          var box = document.createElement(&#39;div&#39;);
+          box.className = &#39;p-4 text-xs text-black text-center&#39;;
+          box.textContent = &#39;QR code unavailable. Please use the Continue to WhatsApp button.&#39;;
+          img.replaceWith(box);
+        });
+      });
+
+      // --- Toast helper ---
+      var toastEl = document.getElementById(&#39;toast&#39;);
+      var toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.remove(&#39;opacity-0&#39;, &#39;pointer-events-none&#39;);
+        toastEl.classList.add(&#39;opacity-100&#39;);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove(&#39;opacity-100&#39;);
+          toastEl.classList.add(&#39;opacity-0&#39;, &#39;pointer-events-none&#39;);
+        }, 2600);
+      }
+
+      // --- Scroll Progress Bar ---
+      var scrollProgressEl = document.getElementById(&#39;scroll-progress&#39;);
+      function updateScrollProgress() {
+        if (!scrollProgressEl) return;
+        var maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+        var pct = Math.min(Math.max((window.scrollY / maxScroll) * 100, 0), 100);
+        scrollProgressEl.style.width = pct.toFixed(1) + &#39;%&#39;;
+      }
+      window.addEventListener(&#39;scroll&#39;, updateScrollProgress, { passive: true });
+      updateScrollProgress();
+
+      // --- Linear-style Specular Card Spotlight ---
+      document.querySelectorAll(&#39;[data-spotlight]&#39;).forEach(function (card) {
+        card.addEventListener(&#39;pointermove&#39;, function (e) {
+          var rect = card.getBoundingClientRect();
+          card.style.setProperty(&#39;--mx&#39;, (e.clientX - rect.left) + &#39;px&#39;);
+          card.style.setProperty(&#39;--my&#39;, (e.clientY - rect.top) + &#39;px&#39;);
+        }, { passive: true });
+      });
+
+      // --- Cinematic Intro Animation ---
+      var introOverlay = document.getElementById(&#39;intro-overlay&#39;);
+      var replayIntroBtn = document.getElementById(&#39;replay-intro-btn&#39;);
+      var introTimers = [];
+
+      function clearIntroTimers() {
+        introTimers.forEach(function (id) { clearTimeout(id); });
+        introTimers = [];
+      }
+
+      function markIntroSeen() {
+        try {
+          sessionStorage.setItem(INTRO_STORAGE_KEY, &#39;1&#39;);
+        } catch (e) { /* storage restricted */ }
+      }
+
+      function hasSeenIntro() {
+        try {
+          return sessionStorage.getItem(INTRO_STORAGE_KEY) === &#39;1&#39;;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function finishIntro() {
+        clearIntroTimers();
+        markIntroSeen();
+        if (!introOverlay) return;
+        introOverlay.classList.add(&#39;intro-exit&#39;);
+        document.body.classList.remove(&#39;intro-active&#39;);
+        document.body.style.overflow = &#39;&#39;;
+        introTimers.push(setTimeout(function () {
+          introOverlay.classList.add(&#39;intro-hidden&#39;);
+        }, 950));
+      }
+
+      function playIntro(forceReplay) {
+        if (!introOverlay) return;
+        var prefersReduced = window.matchMedia &amp;&amp; window.matchMedia(&#39;(prefers-reduced-motion: reduce)&#39;).matches;
+        if (prefersReduced || (!forceReplay &amp;&amp; hasSeenIntro())) {
+          introOverlay.classList.add(&#39;intro-hidden&#39;);
+          document.body.classList.remove(&#39;intro-active&#39;);
+          document.body.style.overflow = &#39;&#39;;
+          return;
+        }
+
+        clearIntroTimers();
+        introOverlay.classList.remove(&#39;intro-hidden&#39;, &#39;intro-exit&#39;, &#39;intro-stage-1&#39;, &#39;intro-stage-2&#39;, &#39;intro-stage-3&#39;);
+        document.body.classList.add(&#39;intro-active&#39;);
+        document.body.style.overflow = &#39;hidden&#39;;
+
+        void introOverlay.offsetWidth;
+
+        introTimers.push(setTimeout(function () {
+          introOverlay.classList.add(&#39;intro-stage-1&#39;);
+        }, 180));
+
+        introTimers.push(setTimeout(function () {
+          introOverlay.classList.add(&#39;intro-stage-2&#39;);
+        }, 820));
+
+        introTimers.push(setTimeout(function () {
+          introOverlay.classList.add(&#39;intro-stage-3&#39;);
+        }, 1220));
+
+        introTimers.push(setTimeout(function () {
+          finishIntro();
+        }, 3250));
+      }
+
+      if (replayIntroBtn) {
+        replayIntroBtn.addEventListener(&#39;click&#39;, function () {
+          window.scrollTo({ top: 0, behavior: &#39;smooth&#39; });
+          playIntro(true);
+        });
+      }
+
+      playIntro(false);
+
+      // --- Mobile Navigation ---
+      var mobileMenuBtn = document.getElementById(&#39;mobile-menu-btn&#39;);
+      var mobileMenu = document.getElementById(&#39;mobile-menu&#39;);
+      var menuIconOpen = document.getElementById(&#39;menu-icon-open&#39;);
+      var menuIconClose = document.getElementById(&#39;menu-icon-close&#39;);
+
+      function setMobileMenu(open) {
+        if (!mobileMenu || !mobileMenuBtn) return;
+        mobileMenu.classList.toggle(&#39;hidden&#39;, !open);
+        mobileMenuBtn.setAttribute(&#39;aria-expanded&#39;, open ? &#39;true&#39; : &#39;false&#39;);
+        mobileMenuBtn.setAttribute(&#39;aria-label&#39;, open ? &#39;Close navigation menu&#39; : &#39;Open navigation menu&#39;);
+        if (menuIconOpen) menuIconOpen.classList.toggle(&#39;hidden&#39;, open);
+        if (menuIconClose) menuIconClose.classList.toggle(&#39;hidden&#39;, !open);
+      }
+
+      if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener(&#39;click&#39;, function () {
+          var isOpen = mobileMenuBtn.getAttribute(&#39;aria-expanded&#39;) === &#39;true&#39;;
+          setMobileMenu(!isOpen);
+        });
+      }
+
+      document.querySelectorAll(&#39;.mobile-nav-link&#39;).forEach(function (link) {
+        link.addEventListener(&#39;click&#39;, function () {
+          setMobileMenu(false);
+        });
+      });
+
+      // --- FAQ Accordion ---
+      var faqTriggers = document.querySelectorAll(&#39;.faq-trigger&#39;);
+      faqTriggers.forEach(function (btn) {
+        btn.addEventListener(&#39;click&#39;, function () {
+          var panelId = btn.getAttribute(&#39;aria-controls&#39;);
+          var panel = document.getElementById(panelId);
+          var isOpen = btn.getAttribute(&#39;aria-expanded&#39;) === &#39;true&#39;;
+
+          faqTriggers.forEach(function (otherBtn) {
+            if (otherBtn !== btn) {
+              otherBtn.setAttribute(&#39;aria-expanded&#39;, &#39;false&#39;);
+              var otherPanel = document.getElementById(otherBtn.getAttribute(&#39;aria-controls&#39;));
+              if (otherPanel) otherPanel.setAttribute(&#39;data-open&#39;, &#39;false&#39;);
+            }
+          });
+
+          btn.setAttribute(&#39;aria-expanded&#39;, isOpen ? &#39;false&#39; : &#39;true&#39;);
+          if (panel) panel.setAttribute(&#39;data-open&#39;, isOpen ? &#39;false&#39; : &#39;true&#39;);
+        });
+      });
+
+      // --- QR Modal (Enlarge &amp; Save) ---
+      var qrModal = document.getElementById(&#39;qr-modal&#39;);
+      var enlargeQrBtn = document.getElementById(&#39;enlarge-qr-btn&#39;);
+      var footerQrBtn = document.getElementById(&#39;footer-qr-btn&#39;);
+      var closeQrModalBtn = document.getElementById(&#39;close-qr-modal-btn&#39;);
+      var saveQrBtn = document.getElementById(&#39;save-qr-btn&#39;);
+      var modalSaveQrBtn = document.getElementById(&#39;modal-save-qr-btn&#39;);
+      var qrImgEl = document.getElementById(&#39;whatsapp-qr-img&#39;);
+
+      function openQrModal() {
+        if (!qrModal) return;
+        qrModal.classList.remove(&#39;hidden&#39;);
+        qrModal.classList.add(&#39;flex&#39;);
+        document.body.style.overflow = &#39;hidden&#39;;
+        if (closeQrModalBtn) closeQrModalBtn.focus();
+      }
+
+      function closeQrModal() {
+        if (!qrModal) return;
+        qrModal.classList.add(&#39;hidden&#39;);
+        qrModal.classList.remove(&#39;flex&#39;);
+        document.body.style.overflow = &#39;&#39;;
+      }
+
+      if (enlargeQrBtn) enlargeQrBtn.addEventListener(&#39;click&#39;, openQrModal);
+      if (footerQrBtn) footerQrBtn.addEventListener(&#39;click&#39;, openQrModal);
+      if (closeQrModalBtn) closeQrModalBtn.addEventListener(&#39;click&#39;, closeQrModal);
+      if (qrModal) {
+        qrModal.addEventListener(&#39;click&#39;, function (e) {
+          if (e.target === qrModal) closeQrModal();
+        });
+      }
+
+      function downloadQrImage() {
+        if (!qrImgEl || !qrImgEl.src) {
+          showToast(&#39;Unable to save QR image.&#39;);
+          return;
+        }
+        var link = document.createElement(&#39;a&#39;);
+        link.href = qrImgEl.src;
+        link.download = &#39;pibox-whatsapp-qr.png&#39;;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(&#39;QR image saved.&#39;);
+      }
+
+      if (saveQrBtn) saveQrBtn.addEventListener(&#39;click&#39;, downloadQrImage);
+      if (modalSaveQrBtn) modalSaveQrBtn.addEventListener(&#39;click&#39;, downloadQrImage);
+
+      // --- Copy WhatsApp Link ---
+      var copyWaBtn = document.getElementById(&#39;copy-wa-link-btn&#39;);
+      function copyTextFallback(text) {
+        var ta = document.createElement(&#39;textarea&#39;);
+        ta.value = text;
+        ta.setAttribute(&#39;readonly&#39;, &#39;&#39;);
+        ta.style.position = &#39;fixed&#39;;
+        ta.style.opacity = &#39;0&#39;;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand(&#39;copy&#39;);
+          showToast(&#39;WhatsApp link copied.&#39;);
+        } catch (err) {
+          showToast(&#39;Copy failed. Use Continue to WhatsApp.&#39;);
+        }
+        document.body.removeChild(ta);
+      }
+
+      if (copyWaBtn) {
+        copyWaBtn.addEventListener(&#39;click&#39;, function () {
+          if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(WHATSAPP_URL).then(function () {
+              showToast(&#39;WhatsApp link copied.&#39;);
+            }).catch(function () {
+              copyTextFallback(WHATSAPP_URL);
+            });
+          } else {
+            copyTextFallback(WHATSAPP_URL);
+          }
+        });
+      }
+
+      // --- Keyboard Escape Handling ---
+      document.addEventListener(&#39;keydown&#39;, function (e) {
+        if (e.key === &#39;Escape&#39;) {
+          if (qrModal &amp;&amp; !qrModal.classList.contains(&#39;hidden&#39;)) {
+            closeQrModal();
+          }
+          if (mobileMenuBtn &amp;&amp; mobileMenuBtn.getAttribute(&#39;aria-expanded&#39;) === &#39;true&#39;) {
+            setMobileMenu(false);
+          }
+        }
+      });
+
+      // --- Interactive Creation Flow State &amp; Navigation ---
+      (function initCreationFlow() {
+        var state = {
+          step: 1,              // 1: choose, 2: details, 3: summary
+          product: null,        // &#39;website&#39; | &#39;app&#39;
+          websiteType: &#39;online&#39;,// &#39;online&#39; | &#39;offline&#39;
+          description: &#39;&#39;
+        };
+
+        var step1El = document.getElementById(&#39;flow-step-1&#39;);
+        var stepWebsiteEl = document.getElementById(&#39;flow-step-website&#39;);
+        var stepAppEl = document.getElementById(&#39;flow-step-app&#39;);
+        var stepSummaryEl = document.getElementById(&#39;flow-step-summary&#39;);
+
+        var pill1 = document.getElementById(&#39;step-pill-1&#39;);
+        var pill2 = document.getElementById(&#39;step-pill-2&#39;);
+        var pill3 = document.getElementById(&#39;step-pill-3&#39;);
+
+        var selectWebsiteBtn = document.getElementById(&#39;select-website-btn&#39;);
+        var selectAppBtn = document.getElementById(&#39;select-app-btn&#39;);
+        var backFromWebsiteBtn = document.getElementById(&#39;back-from-website-btn&#39;);
+        var backFromAppBtn = document.getElementById(&#39;back-from-app-btn&#39;);
+        var backFromSummaryBtn = document.getElementById(&#39;back-from-summary-btn&#39;);
+        var resetFlowBtn = document.getElementById(&#39;reset-flow-btn&#39;);
+
+        var typeOnlineBtn = document.getElementById(&#39;type-online-btn&#39;);
+        var typeOfflineBtn = document.getElementById(&#39;type-offline-btn&#39;);
+        var websiteInput = document.getElementById(&#39;website-idea-input&#39;);
+        var websiteError = document.getElementById(&#39;website-idea-error&#39;);
+        var websiteContinueBtn = document.getElementById(&#39;website-continue-btn&#39;);
+
+        var appInput = document.getElementById(&#39;app-idea-input&#39;);
+        var appError = document.getElementById(&#39;app-idea-error&#39;);
+        var appContinueBtn = document.getElementById(&#39;app-continue-btn&#39;);
+
+        var planProductEl = document.getElementById(&#39;plan-product&#39;);
+        var planTypeRow = document.getElementById(&#39;plan-type-row&#39;);
+        var planTypeEl = document.getElementById(&#39;plan-type&#39;);
+        var planPriceEl = document.getElementById(&#39;plan-price&#39;);
+        var planDescEl = document.getElementById(&#39;plan-description&#39;);
+        var planPreviewEl = document.getElementById(&#39;plan-whatsapp-preview&#39;);
+        var planWhatsappCta = document.getElementById(&#39;plan-whatsapp-cta&#39;);
+        var copyPlanMsgBtn = document.getElementById(&#39;copy-plan-msg-btn&#39;);
+
+        var pricingWebsiteBtn = document.getElementById(&#39;pricing-website-btn&#39;);
+        var pricingAppBtn = document.getElementById(&#39;pricing-app-btn&#39;);
+
+        function stylePill(pill, active, completed) {
+          if (!pill) return;
+          pill.disabled = !(active || completed);
+          pill.className = &#39;px-3 py-1 rounded-full border transition-colors &#39; + (
+            active
+              ? &#39;border-electric/70 bg-electric/20 text-white&#39;
+              : completed
+                ? &#39;border-white/25 bg-white/[0.06] text-white/85 hover:border-electric/60 cursor-pointer&#39;
+                : &#39;border-white/10 bg-black/40 text-muted opacity-70 cursor-default&#39;
+          );
+        }
+
+        function buildPreparedMessage() {
+          var isWebsite = state.product === &#39;website&#39;;
+          var productLabel = isWebsite ? &#39;Website&#39; : &#39;Android App&#39;;
+          var typeLabel = isWebsite
+            ? (state.websiteType === &#39;online&#39; ? &#39;Online Website&#39; : &#39;Offline Website (Downloadable ZIP)&#39;)
+            : &#39;Genuine Android APK&#39;;
+          var priceLabel = isWebsite ? &#39;₹10&#39; : &#39;₹100&#39;;
+
+          return [
+            &#39;Hello πbox, here is my Creation Plan:&#39;,
+            &#39;• Product: &#39; + productLabel,
+            &#39;• Type: &#39; + typeLabel,
+            &#39;• Price: &#39; + priceLabel,
+            &#39;• Project Description: &#39; + state.description
+          ].join(&#39;\n&#39;);
+        }
+
+        function buildWhatsAppUrlWithMessage(msg) {
+          return WHATSAPP_URL + &#39;&amp;text=&#39; + encodeURIComponent(msg);
+        }
+
+        function updateWebsiteTypeUI() {
+          var isOnline = state.websiteType === &#39;online&#39;;
+          if (typeOnlineBtn) {
+            typeOnlineBtn.setAttribute(&#39;aria-pressed&#39;, isOnline ? &#39;true&#39; : &#39;false&#39;);
+            typeOnlineBtn.classList.toggle(&#39;is-selected&#39;, isOnline);
+          }
+          if (typeOfflineBtn) {
+            typeOfflineBtn.setAttribute(&#39;aria-pressed&#39;, !isOnline ? &#39;true&#39; : &#39;false&#39;);
+            typeOfflineBtn.classList.toggle(&#39;is-selected&#39;, !isOnline);
+          }
+        }
+
+        function renderFlow() {
+          if (step1El) step1El.classList.toggle(&#39;hidden&#39;, state.step !== 1);
+          if (stepWebsiteEl) stepWebsiteEl.classList.toggle(&#39;hidden&#39;, !(state.step === 2 &amp;&amp; state.product === &#39;website&#39;));
+          if (stepAppEl) stepAppEl.classList.toggle(&#39;hidden&#39;, !(state.step === 2 &amp;&amp; state.product === &#39;app&#39;));
+          if (stepSummaryEl) stepSummaryEl.classList.toggle(&#39;hidden&#39;, state.step !== 3);
+
+          stylePill(pill1, state.step === 1, state.step &gt; 1);
+          stylePill(pill2, state.step === 2, state.step &gt; 2);
+          stylePill(pill3, state.step === 3, false);
+
+          updateWebsiteTypeUI();
+
+          if (state.step === 3) {
+            var isWebsite = state.product === &#39;website&#39;;
+            if (planProductEl) planProductEl.textContent = isWebsite ? &#39;Website&#39; : &#39;Android App&#39;;
+            if (planTypeRow) planTypeRow.classList.remove(&#39;hidden&#39;);
+            if (planTypeEl) {
+              planTypeEl.textContent = isWebsite
+                ? (state.websiteType === &#39;online&#39; ? &#39;Online Website&#39; : &#39;Offline Website (ZIP)&#39;)
+                : &#39;Genuine Android APK&#39;;
+            }
+            if (planPriceEl) planPriceEl.textContent = isWebsite ? &#39;₹10&#39; : &#39;₹100&#39;;
+            if (planDescEl) planDescEl.textContent = state.description;
+
+            var preparedMsg = buildPreparedMessage();
+            if (planPreviewEl) planPreviewEl.textContent = preparedMsg;
+            if (planWhatsappCta) {
+              planWhatsappCta.href = buildWhatsAppUrlWithMessage(preparedMsg);
+            }
+          }
+        }
+
+        function goToStep(step, product) {
+          if (product) state.product = product;
+          state.step = step;
+          renderFlow();
+          var flowEl = document.getElementById(&#39;home&#39;);
+          if (flowEl &amp;&amp; window.scrollY &gt; 140) {
+            flowEl.scrollIntoView({ behavior: &#39;smooth&#39;, block: &#39;start&#39; });
+          }
+        }
+
+        if (selectWebsiteBtn) {
+          selectWebsiteBtn.addEventListener(&#39;click&#39;, function () {
+            goToStep(2, &#39;website&#39;);
+          });
+        }
+        if (selectAppBtn) {
+          selectAppBtn.addEventListener(&#39;click&#39;, function () {
+            goToStep(2, &#39;app&#39;);
+          });
+        }
+
+        if (pricingWebsiteBtn) {
+          pricingWebsiteBtn.addEventListener(&#39;click&#39;, function () {
+            goToStep(2, &#39;website&#39;);
+          });
+        }
+        if (pricingAppBtn) {
+          pricingAppBtn.addEventListener(&#39;click&#39;, function () {
+            goToStep(2, &#39;app&#39;);
+          });
+        }
+
+        if (backFromWebsiteBtn) backFromWebsiteBtn.addEventListener(&#39;click&#39;, function () { goToStep(1); });
+        if (backFromAppBtn) backFromAppBtn.addEventListener(&#39;click&#39;, function () { goToStep(1); });
+        if (backFromSummaryBtn) backFromSummaryBtn.addEventListener(&#39;click&#39;, function () { goToStep(2); });
+        if (resetFlowBtn) resetFlowBtn.addEventListener(&#39;click&#39;, function () { goToStep(1); });
+
+        if (pill1) pill1.addEventListener(&#39;click&#39;, function () { goToStep(1); });
+        if (pill2) pill2.addEventListener(&#39;click&#39;, function () { if (state.product) goToStep(2); });
+
+        if (typeOnlineBtn) {
+          typeOnlineBtn.addEventListener(&#39;click&#39;, function () {
+            state.websiteType = &#39;online&#39;;
+            updateWebsiteTypeUI();
+          });
+        }
+        if (typeOfflineBtn) {
+          typeOfflineBtn.addEventListener(&#39;click&#39;, function () {
+            state.websiteType = &#39;offline&#39;;
+            updateWebsiteTypeUI();
+          });
+        }
+
+        if (websiteInput &amp;&amp; websiteError) {
+          websiteInput.addEventListener(&#39;input&#39;, function () {
+            if (websiteInput.value.trim().length &gt; 0) websiteError.classList.add(&#39;hidden&#39;);
+          });
+        }
+        if (appInput &amp;&amp; appError) {
+          appInput.addEventListener(&#39;input&#39;, function () {
+            if (appInput.value.trim().length &gt; 0) appError.classList.add(&#39;hidden&#39;);
+          });
+        }
+
+        if (websiteContinueBtn) {
+          websiteContinueBtn.addEventListener(&#39;click&#39;, function () {
+            var val = websiteInput ? websiteInput.value.trim() : &#39;&#39;;
+            if (!val) {
+              if (websiteError) websiteError.classList.remove(&#39;hidden&#39;);
+              if (websiteInput) websiteInput.focus();
+              return;
+            }
+            state.description = val;
+            goToStep(3);
+          });
+        }
+
+        if (appContinueBtn) {
+          appContinueBtn.addEventListener(&#39;click&#39;, function () {
+            var val = appInput ? appInput.value.trim() : &#39;&#39;;
+            if (!val) {
+              if (appError) appError.classList.remove(&#39;hidden&#39;);
+              if (appInput) appInput.focus();
+              return;
+            }
+            state.description = val;
+            goToStep(3);
+          });
+        }
+
+        function copyTextQuietly(text, toastMessage) {
+          if (navigator.clipboard &amp;&amp; navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              if (toastMessage) showToast(toastMessage);
+            }).catch(function () {
+              copyTextFallback(text);
+            });
+          } else {
+            copyTextFallback(text);
+          }
+        }
+
+        if (copyPlanMsgBtn) {
+          copyPlanMsgBtn.addEventListener(&#39;click&#39;, function () {
+            copyTextQuietly(buildPreparedMessage(), &#39;Creation Plan message copied.&#39;);
+          });
+        }
+
+        if (planWhatsappCta) {
+          planWhatsappCta.addEventListener(&#39;click&#39;, function (e) {
+            var preparedMsg = buildPreparedMessage();
+            var fullUrl = buildWhatsAppUrlWithMessage(preparedMsg);
+            planWhatsappCta.href = fullUrl;
+            copyTextQuietly(preparedMsg, &#39;Opening WhatsApp (plan also copied to clipboard).&#39;);
+
+            if (isAndroid) {
+              e.preventDefault();
+              var androidIntentWithMsg =
+                &#39;intent://wa.me/message/SS6WR75ZBIJNO1?src=qr&amp;text=&#39; + encodeURIComponent(preparedMsg) +
+                &#39;#Intent;scheme=https;package=com.whatsapp;S.browser_fallback_url=&#39; +
+                encodeURIComponent(fullUrl) + &#39;;end&#39;;
+              window.location.href = androidIntentWithMsg;
+            }
+          });
+        }
+
+        renderFlow();
+      })();
+
+      // --- Scroll Reveal Observer ---
+      var revealEls = document.querySelectorAll(&#39;.reveal&#39;);
+      if (&#39;IntersectionObserver&#39; in window) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add(&#39;is-visible&#39;);
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1, rootMargin: &#39;0px 0px -24px 0px&#39; });
+
+        revealEls.forEach(function (el) { observer.observe(el); });
+      } else {
+        revealEls.forEach(function (el) { el.classList.add(&#39;is-visible&#39;); });
+      }
+
+      // --- 3D ULTRA FUTURISTIC ARCHITECTURAL BACKGROUND (Three.js + Custom GLSL Shaders) ---
+      (function init3DBackground() {
+        var canvas = document.getElementById(&#39;bg-3d-canvas&#39;);
+        if (!canvas || typeof THREE === &#39;undefined&#39;) return;
+
+        var renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({
+            canvas: canvas,
+            antialias: true,
+            alpha: true,
+            powerPreference: &#39;high-performance&#39;
+          });
+        } catch (err) {
+          return;
+        }
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.2;
+
+        var scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x000000, 0.022);
+
+        var camera = new THREE.PerspectiveCamera(
+          52,
+          window.innerWidth / Math.max(window.innerHeight, 1),
+          0.1,
+          180
+        );
+        camera.position.set(0, 2.7, 13.6);
+        camera.lookAt(0, 0.35, -5);
+
+        function createGlowTexture(innerColor, midColor) {
+          var c = document.createElement(&#39;canvas&#39;);
+          c.width = 64;
+          c.height = 64;
+          var ctx = c.getContext(&#39;2d&#39;);
+          var grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+          grad.addColorStop(0, innerColor);
+          grad.addColorStop(0.32, midColor);
+          grad.addColorStop(1, &#39;rgba(0, 0, 0, 0)&#39;);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 64, 64);
+          var tex = new THREE.CanvasTexture(c);
+          tex.needsUpdate = true;
+          return tex;
+        }
+
+        var purpleOrbTex = createGlowTexture(&#39;rgba(255,255,255,1)&#39;, &#39;rgba(139,92,246,0.72)&#39;);
+        var softStarTex = createGlowTexture(&#39;rgba(255,255,255,0.95)&#39;, &#39;rgba(167,139,250,0.38)&#39;);
+
+        // Studio 3-point + dynamic cursor lighting
+        scene.add(new THREE.AmbientLight(0x2e1065, 1.5));
+
+        var keyLight = new THREE.PointLight(0x8b5cf6, 6.2, 50, 1.5);
+        keyLight.position.set(6, 7.5, 6);
+        scene.add(keyLight);
+
+        var rimLight = new THREE.PointLight(0xffffff, 3.6, 46, 1.6);
+        rimLight.position.set(-8, 4.5, -4);
+        scene.add(rimLight);
+
+        var cursorLight = new THREE.PointLight(0xc4b5fd, 4.8, 30, 1.7);
+        cursorLight.position.set(0, 2.2, 6);
+        scene.add(cursorLight);
+
+        // ------------------------------------------------------------------
+        // 1. VOLUMETRIC AURORA / NEBULA LIGHT CURTAIN (Custom GLSL Backdrop)
+        // ------------------------------------------------------------------
+        var auroraUniforms = {
+          uTime: { value: 0 },
+          uMouse: { value: new THREE.Vector2(0, 0) }
+        };
+
+        var auroraVert = [
+          &#39;varying vec2 vUv;&#39;,
+          &#39;void main() {&#39;,
+          &#39;  vUv = uv;&#39;,
+          &#39;  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);&#39;,
+          &#39;}&#39;
+        ].join(&#39;\n&#39;);
+
+        var auroraFrag = [
+          &#39;uniform float uTime;&#39;,
+          &#39;uniform vec2 uMouse;&#39;,
+          &#39;varying vec2 vUv;&#39;,
+          &#39;void main() {&#39;,
+          &#39;  vec2 uv = vUv - 0.5;&#39;,
+          &#39;  uv.x -= uMouse.x * 0.04;&#39;,
+          &#39;  uv.y += uMouse.y * 0.03;&#39;,
+          &#39;  float wave1 = sin(uv.x * 5.0 + uTime * 0.35) * 0.14;&#39;,
+          &#39;  float wave2 = cos(uv.x * 3.2 - uTime * 0.24) * 0.12;&#39;,
+          &#39;  float band1 = exp(-pow((uv.y - wave1 - 0.04) * 5.2, 2.0));&#39;,
+          &#39;  float band2 = exp(-pow((uv.y - wave2 + 0.08) * 6.5, 2.0));&#39;,
+          &#39;  float radial = exp(-length(uv * vec2(1.15, 1.5)) * 2.2);&#39;,
+          &#39;  vec3 deepViolet = vec3(0.427, 0.157, 0.851);&#39;,
+          &#39;  vec3 electric = vec3(0.545, 0.361, 0.965);&#39;,
+          &#39;  vec3 col = deepViolet * band1 * 0.42 + electric * band2 * 0.28 + electric * radial * 0.22;&#39;,
+          &#39;  float edgeFade = smoothstep(0.5, 0.1, length(uv));&#39;,
+          &#39;  gl_FragColor = vec4(col, (band1 * 0.36 + band2 * 0.26 + radial * 0.22) * edgeFade);&#39;,
+          &#39;}&#39;
+        ].join(&#39;\n&#39;);
+
+        var auroraMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(58, 28),
+          new THREE.ShaderMaterial({
+            uniforms: auroraUniforms,
+            vertexShader: auroraVert,
+            fragmentShader: auroraFrag,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+          })
+        );
+        auroraMesh.position.set(0, 3.4, -24);
+        scene.add(auroraMesh);
+
+        // ------------------------------------------------------------------
+        // 2. HIGH-RES SHADER-DRIVEN LUMINOUS 3D ENERGY HORIZON
+        // ------------------------------------------------------------------
+        var planeW = 68;
+        var planeD = 54;
+        var segX = 80;
+        var segZ = 64;
+        var terrainGeo = new THREE.PlaneGeometry(planeW, planeD, segX, segZ);
+        terrainGeo.rotateX(-Math.PI / 2);
+
+        var terrainUniforms = {
+          uTime: { value: 0 },
+          uMouse: { value: new THREE.Vector2(0, 0) },
+          uColorLow: { value: new THREE.Color(0x1b0945) },
+          uColorMid: { value: new THREE.Color(0x6d28d9) },
+          uColorHigh: { value: new THREE.Color(0xd8b4fe) }
+        };
+
+        var terrainVertexShader = [
+          &#39;uniform float uTime;&#39;,
+          &#39;uniform vec2 uMouse;&#39;,
+          &#39;varying float vElev;&#39;,
+          &#39;varying float vPulse;&#39;,
+          &#39;varying float vDist;&#39;,
+          &#39;void main() {&#39;,
+          &#39;  vec3 pos = position;&#39;,
+          &#39;  float dist = length(pos.xz);&#39;,
+          &#39;  float w1 = sin(pos.x * 0.21 + uTime * 0.65) * 0.68;&#39;,
+          &#39;  float w2 = cos(pos.z * 0.19 - uTime * 0.52) * 0.58;&#39;,
+          &#39;  float w3 = sin((pos.x + pos.z) * 0.14 + uTime * 0.38) * 0.36;&#39;,
+          &#39;  float ripple = sin(dist * 0.44 - uTime * 1.55) * 0.26 * exp(-dist * 0.032);&#39;,
+          &#39;  float mouseInfl = exp(-length(pos.xz - vec2(uMouse.x * 13.0, -uMouse.y * 8.5)) * 0.13) * 0.85;&#39;,
+          &#39;  pos.y += w1 + w2 + w3 + ripple + mouseInfl;&#39;,
+          &#39;  vElev = pos.y;&#39;,
+          &#39;  vPulse = smoothstep(0.66, 1.0, sin(dist * 0.40 - uTime * 1.65));&#39;,
+          &#39;  vDist = dist;&#39;,
+          &#39;  gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);&#39;,
+          &#39;}&#39;
+        ].join(&#39;\n&#39;);
+
+        var terrainFragmentShader = [
+          &#39;uniform vec3 uColorLow;&#39;,
+          &#39;uniform vec3 uColorMid;&#39;,
+          &#39;uniform vec3 uColorHigh;&#39;,
+          &#39;varying float vElev;&#39;,
+          &#39;varying float vPulse;&#39;,
+          &#39;varying float vDist;&#39;,
+          &#39;void main() {&#39;,
+          &#39;  float h = clamp((vElev + 1.5) / 3.3, 0.0, 1.0);&#39;,
+          &#39;  vec3 col = mix(uColorLow, uColorMid, h);&#39;,
+          &#39;  col = mix(col, uColorHigh, pow(h, 2.0) * 0.78 + vPulse * 0.62);&#39;,
+          &#39;  float fade = exp(-vDist * 0.038);&#39;,
+          &#39;  float alpha = (0.30 + h * 0.36 + vPulse * 0.38) * fade;&#39;,
+          &#39;  gl_FragColor = vec4(col, alpha);&#39;,
+          &#39;}&#39;
+        ].join(&#39;\n&#39;);
+
+        var terrainMesh = new THREE.Mesh(
+          terrainGeo,
+          new THREE.ShaderMaterial({
+            uniforms: terrainUniforms,
+            vertexShader: terrainVertexShader,
+            fragmentShader: terrainFragmentShader,
+            wireframe: true,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+          })
+        );
+        terrainMesh.position.set(0, -3.55, -5.5);
+        scene.add(terrainMesh);
+
+        var pointsVertexShader = [
+          &#39;uniform float uTime;&#39;,
+          &#39;uniform vec2 uMouse;&#39;,
+          &#39;varying float vElev;&#39;,
+          &#39;varying float vPulse;&#39;,
+          &#39;varying float vDist;&#39;,
+          &#39;void main() {&#39;,
+          &#39;  vec3 pos = position;&#39;,
+          &#39;  float dist = length(pos.xz);&#39;,
+          &#39;  float w1 = sin(pos.x * 0.21 + uTime * 0.65) * 0.68;&#39;,
+          &#39;  float w2 = cos(pos.z * 0.19 - uTime * 0.52) * 0.58;&#39;,
+          &#39;  float w3 = sin((pos.x + pos.z) * 0.14 + uTime * 0.38) * 0.36;&#39;,
+          &#39;  float ripple = sin(dist * 0.44 - uTime * 1.55) * 0.26 * exp(-dist * 0.032);&#39;,
+          &#39;  float mouseInfl = exp(-length(pos.xz - vec2(uMouse.x * 13.0, -uMouse.y * 8.5)) * 0.13) * 0.85;&#39;,
+          &#39;  pos.y += w1 + w2 + w3 + ripple + mouseInfl;&#39;,
+          &#39;  vElev = pos.y;&#39;,
+          &#39;  vPulse = smoothstep(0.68, 1.0, sin(dist * 0.40 - uTime * 1.65));&#39;,
+          &#39;  vDist = dist;&#39;,
+          &#39;  vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);&#39;,
+          &#39;  gl_PointSize = (26.0 + vPulse * 28.0) / max(-mvPosition.z, 1.0);&#39;,
+          &#39;  gl_Position = projectionMatrix * mvPosition;&#39;,
+          &#39;}&#39;
+        ].join(&#39;\n&#39;);
+
+        var pointsFragmentShader = [
+          &#39;uniform sampler2D uSprite;&#39;,
+          &#39;varying float vElev;&#39;,
+          &#39;varying float vPulse;&#39;,
+          &#39;varying float vDist;&#39;,
+          &#39;void main() {&#39;,
+          &#39;  vec4 tex = texture2D(uSprite, gl_PointCoord);&#39;,
+          &#39;  float h = clamp((vElev + 1.4) / 3.0, 0.0, 1.0);&#39;,
+          &#39;  vec3 col = mix(vec3(0.545, 0.361, 0.965), vec3(1.0, 1.0, 1.0), vPulse * 0.75 + h * 0.35);&#39;,
+          &#39;  float fade = exp(-vDist * 0.044);&#39;,
+          &#39;  gl_FragColor = vec4(col, tex.a * (0.50 + vPulse * 0.5) * fade);&#39;,
+          &#39;}&#39;
+        ].join(&#39;\n&#39;);
+
+        var terrainPoints = new THREE.Points(
+          terrainGeo,
+          new THREE.ShaderMaterial({
+            uniforms: {
+              uTime: terrainUniforms.uTime,
+              uMouse: terrainUniforms.uMouse,
+              uSprite: { value: purpleOrbTex }
+            },
+            vertexShader: pointsVertexShader,
+            fragmentShader: pointsFragmentShader,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+          })
+        );
+        terrainPoints.position.copy(terrainMesh.position);
+        scene.add(terrainPoints);
+
+        // ------------------------------------------------------------------
+        // 3. SCULPTURAL 3D &quot;πbox&quot; TESSERACT CORE + GYROSCOPIC ORBITAL RINGS
+        // ------------------------------------------------------------------
+        var coreGroup = new THREE.Group();
+        coreGroup.position.set(0, 1.55, -10.8);
+        scene.add(coreGroup);
+
+        var outerS = 3.8;
+        var innerS = 2.05;
+
+        coreGroup.add(new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(outerS, outerS, outerS)),
+          new THREE.LineBasicMaterial({
+            color: 0x8b5cf6,
+            transparent: true,
+            opacity: 0.72,
+            blending: THREE.AdditiveBlending
+          })
+        ));
+
+        var innerBoxGeo = new THREE.BoxGeometry(innerS, innerS, innerS);
+        var innerSolid = new THREE.Mesh(
+          innerBoxGeo,
+          new THREE.MeshStandardMaterial({
+            color: 0x120b28,
+            emissive: 0x3b1278,
+            emissiveIntensity: 0.72,
+            metalness: 0.94,
+            roughness: 0.14,
+            transparent: true,
+            opacity: 0.85
+          })
+        );
+        coreGroup.add(innerSolid);
+
+        var innerWire = new THREE.LineSegments(
+          new THREE.EdgesGeometry(innerBoxGeo),
+          new THREE.LineBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.58,
+            blending: THREE.AdditiveBlending
+          })
+        );
+        coreGroup.add(innerWire);
+
+        // Diagonal tesseract struts
+        var strutPositions = [];
+        [-1, 1].forEach(function (sx) {
+          [-1, 1].forEach(function (sy) {
+            [-1, 1].forEach(function (sz) {
+              strutPositions.push(
+                sx * outerS * 0.5, sy * outerS * 0.5, sz * outerS * 0.5,
+                sx * innerS * 0.5, sy * innerS * 0.5, sz * innerS * 0.5
+              );
+            });
+          });
+        });
+        var strutGeo = new THREE.BufferGeometry();
+        strutGeo.setAttribute(&#39;position&#39;, new THREE.Float32BufferAttribute(strutPositions, 3));
+        coreGroup.add(new THREE.LineSegments(
+          strutGeo,
+          new THREE.LineBasicMaterial({
+            color: 0xc4b5fd,
+            transparent: true,
+            opacity: 0.42,
+            blending: THREE.AdditiveBlending
+          })
+        ));
+
+        // Precision Gyroscopic Rings + Orbiting Satellites
+        var ringConfigs = [
+          { r: 5.4, tube: 0.024, color: 0x8b5cf6, opacity: 0.62, rx: 1.15, ry: 0.35, speed: 0.25 },
+          { r: 7.0, tube: 0.017, color: 0xffffff, opacity: 0.28, rx: -0.95, ry: 0.55, speed: -0.18 },
+          { r: 8.8, tube: 0.015, color: 0x6d28d9, opacity: 0.44, rx: 0.65, ry: -0.75, speed: 0.13 }
+        ];
+
+        var orbitalRings = ringConfigs.map(function (rc) {
+          var pivot = new THREE.Group();
+          pivot.rotation.set(rc.rx, rc.ry, 0);
+
+          pivot.add(new THREE.Mesh(
+            new THREE.TorusGeometry(rc.r, rc.tube, 12, 128),
+            new THREE.MeshBasicMaterial({
+              color: rc.color,
+              transparent: true,
+              opacity: rc.opacity,
+              blending: THREE.AdditiveBlending
+            })
+          ));
+
+          var node = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: purpleOrbTex,
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.95,
+            blending: THREE.AdditiveBlending
+          }));
+          node.scale.set(0.48, 0.48, 1);
+          node.position.set(rc.r, 0, 0);
+          pivot.add(node);
+
+          coreGroup.add(pivot);
+          return { pivot: pivot, speed: rc.speed };
+        });
+
+        // ------------------------------------------------------------------
+        // 4. FLOATING METALLIC-WIREFRAME MONOLITH CUBES
+        // ------------------------------------------------------------------
+        var monolithSpecs = [
+          { size: 1.9, pos: [-8.6, 2.5, -4.6], color: 0x8b5cf6, speed: 0.16 },
+          { size: 1.5, pos: [8.8, 3.0, -5.2], color: 0xc4b5fd, speed: -0.2 },
+          { size: 2.35, pos: [6.7, -0.4, -11.5], color: 0x6d28d9, speed: 0.12 },
+          { size: 1.3, pos: [-6.4, -0.1, -9.2], color: 0xffffff, speed: -0.15 }
+        ];
+
+        var monoliths = monolithSpecs.map(function (ms, idx) {
+          var grp = new THREE.Group();
+          var g = new THREE.BoxGeometry(ms.size, ms.size, ms.size);
+
+          grp.add(new THREE.Mesh(
+            g,
+            new THREE.MeshStandardMaterial({
+              color: 0x0a0616,
+              emissive: 0x260d5e,
+              emissiveIntensity: 0.5,
+              metalness: 0.9,
+              roughness: 0.2,
+              transparent: true,
+              opacity: 0.62
+            })
+          ));
+
+          grp.add(new THREE.LineSegments(
+            new THREE.EdgesGeometry(g),
+            new THREE.LineBasicMaterial({
+              color: ms.color,
+              transparent: true,
+              opacity: 0.58,
+              blending: THREE.AdditiveBlending
+            })
+          ));
+
+          grp.position.set(ms.pos[0], ms.pos[1], ms.pos[2]);
+          grp.rotation.set(idx * 0.7, idx * 1.1, 0.3);
+          scene.add(grp);
+          return { group: grp, baseY: ms.pos[1], speed: ms.speed, phase: idx * 1.5 };
+        });
+
+        // ------------------------------------------------------------------
+        // 5. MULTI-DEPTH LUMINOUS STARFIELD PARTICLES
+        // ------------------------------------------------------------------
+        var starCount = 380;
+        var starPos = new Float32Array(starCount * 3);
+        for (var i = 0; i &lt; starCount; i++) {
+          starPos[i * 3] = (Math.random() - 0.5) * 64;
+          starPos[i * 3 + 1] = Math.random() * 26 - 4;
+          starPos[i * 3 + 2] = -Math.random() * 40 - 1;
+        }
+        var starGeo = new THREE.BufferGeometry();
+        starGeo.setAttribute(&#39;position&#39;, new THREE.BufferAttribute(starPos, 3));
+        var stars = new THREE.Points(
+          starGeo,
+          new THREE.PointsMaterial({
+            map: softStarTex,
+            color: 0xe9d5ff,
+            size: 0.25,
+            transparent: true,
+            opacity: 0.75,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+          })
+        );
+        scene.add(stars);
+
+        // Smooth pointer parallax &amp; scroll-choreographed camera flight
+        var targetMouseX = 0;
+        var targetMouseY = 0;
+        var currentMouseX = 0;
+        var currentMouseY = 0;
+        var targetScroll = 0;
+        var currentScroll = 0;
+
+        window.addEventListener(&#39;pointermove&#39;, function (e) {
+          targetMouseX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
+          targetMouseY = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
+        }, { passive: true });
+
+        function updateScrollTarget() {
+          var maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+          targetScroll = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+        }
+        window.addEventListener(&#39;scroll&#39;, updateScrollTarget, { passive: true });
+        updateScrollTarget();
+
+        function handleResize() {
+          var w = window.innerWidth;
+          var h = Math.max(window.innerHeight, 1);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h, false);
+          if (prefersReduced) renderer.render(scene, camera);
+        }
+        window.addEventListener(&#39;resize&#39;, handleResize);
+
+        var prefersReduced = window.matchMedia &amp;&amp; window.matchMedia(&#39;(prefers-reduced-motion: reduce)&#39;).matches;
+        var rafId = null;
+        var clock = new THREE.Clock();
+
+        function updateScene(t) {
+          currentMouseX += (targetMouseX - currentMouseX) * 0.05;
+          currentMouseY += (targetMouseY - currentMouseY) * 0.05;
+          currentScroll += (targetScroll - currentScroll) * 0.06;
+
+          auroraUniforms.uTime.value = t;
+          auroraUniforms.uMouse.value.set(currentMouseX, currentMouseY);
+          terrainUniforms.uTime.value = t;
+          terrainUniforms.uMouse.value.set(currentMouseX, currentMouseY);
+
+          coreGroup.rotation.y = t * 0.16 + currentMouseX * 0.34;
+          coreGroup.rotation.x = Math.sin(t * 0.25) * 0.18 - currentMouseY * 0.24;
+          innerSolid.rotation.y = -t * 0.28;
+          innerSolid.rotation.x = t * 0.21;
+          innerWire.rotation.copy(innerSolid.rotation);
+
+          orbitalRings.forEach(function (or) {
+            or.pivot.rotation.z += 0.0045 * or.speed * 4.5;
+          });
+
+          monoliths.forEach(function (m) {
+            m.group.rotation.x += 0.0024 * Math.sign(m.speed || 1);
+            m.group.rotation.y += 0.0032 * m.speed * 5;
+            m.group.position.y = m.baseY + Math.sin(t * 0.7 + m.phase) * 0.42;
+          });
+
+          cursorLight.position.x = currentMouseX * 10.0;
+          cursorLight.position.y = 2.8 - currentMouseY * 4.4;
+
+          camera.position.x = currentMouseX * 1.9 + Math.sin(currentScroll * Math.PI) * 1.45;
+          camera.position.y = 2.7 - currentMouseY * 0.7 - currentScroll * 1.65;
+          camera.position.z = 13.6 - currentScroll * 3.9;
+          camera.lookAt(0, 0.35 - currentScroll * 0.85, -5.5);
+
+          stars.rotation.y = t * 0.016;
+          stars.rotation.x = currentScroll * 0.12;
+        }
+
+        function animate() {
+          rafId = window.requestAnimationFrame(animate);
+          updateScene(clock.getElapsedTime());
+          renderer.render(scene, camera);
+        }
+
+        if (prefersReduced) {
+          updateScene(0);
+          renderer.render(scene, camera);
+        } else {
+          animate();
+          document.addEventListener(&#39;visibilitychange&#39;, function () {
+            if (document.hidden) {
+              if (rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+              }
+            } else if (!rafId) {
+              clock.getDelta();
+              animate();
+            }
+          });
+        }
+      })();
+    })();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
